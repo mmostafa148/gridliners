@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { DrawnPortrait } from "@/components/brand/drawn-marks";
+import { InteriorHero } from "@/components/marketing/interior-hero";
 import { InterviewPlayer } from "@/components/marketing/interview-player";
 import { NewsletterBand } from "@/components/marketing/newsletter-band";
 import { PostCard } from "@/components/marketing/post-card";
-import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { api } from "@/lib/api";
 import { SITE_URL } from "@/lib/site";
+import { archiveArtwork } from "@/lib/website-v2-editorial";
 
 /**
  * One post, whole.
@@ -83,82 +82,35 @@ export default async function PostPage({
     { day: "numeric", month: "long", year: "numeric" },
   );
   const person = post.interview;
+  const artwork = archiveArtwork[post.slug];
+  const cover = artwork ? `/media/v2/${artwork.image}.webp` : post.imageUrl;
 
   return (
     <>
       <article>
-        <header className="bg-navy-950 text-cream-50">
-          <div className="page-shell pt-[calc(var(--chrome-h)-var(--announce-h))]">
-            <div
-              className={
-                post.imageUrl
-                  ? "grid border-b border-cream-50/15 lg:min-h-[clamp(32rem,62vh,42rem)] lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)]"
-                  : "max-w-[64rem] border-b border-cream-50/15"
-              }
-            >
-              <div className="flex flex-col py-9 lg:min-h-full lg:pe-14 lg:py-14 xl:pe-20">
-                <p className="font-display text-coord uppercase">
-                  <Link
-                    href="/news"
-                    className="inline-flex min-h-11 items-center gap-2 text-cream-200/85 underline underline-offset-4 transition-colors hover:text-cream-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream-100"
-                  >
-                    <ArrowLeft
-                      aria-hidden
-                      className="size-3.5 rtl:-scale-x-100"
-                      strokeWidth={2.5}
-                    />
-                    {t("backToNews")}
-                  </Link>
-                </p>
-
-                <div className="my-12 lg:my-auto lg:py-10">
-                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-coord uppercase text-gold-500">
-                    <span>{t(`kind.${post.kind}`)}</span>
-                    {category ? (
-                      <>
-                        <span aria-hidden className="h-px w-7 shrink-0 bg-gold-500/70" />
-                        <span>{category.name[locale]}</span>
-                      </>
-                    ) : null}
-                  </p>
-                  <h1 className="mt-6 max-w-[22ch] text-[clamp(2.25rem,3.1vw,3.625rem)] font-black leading-[1] tracking-[-0.03em] text-balance">
-                    {post.title[locale]}
-                  </h1>
-                  <p className="mt-8 max-w-[52ch] text-body-lg leading-[1.65] text-cream-100/85">
-                    {post.excerpt[locale]}
-                  </p>
-                </div>
-
-                <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-coord uppercase text-cream-200/75">
-                  <time dateTime={post.publishedAt}>{date}</time>
-                  {post.readMinutes ? (
-                    <>
-                      <span aria-hidden className="size-[3px] shrink-0 bg-cream-200/55" />
-                      <span>{t("readTime", { minutes: post.readMinutes })}</span>
-                    </>
-                  ) : null}
-                </p>
-              </div>
-
-              {post.imageUrl ? (
-                <div className="relative min-h-[22rem] overflow-hidden border-t border-cream-50/15 lg:min-h-full lg:border-s lg:border-t-0">
-                  <Image
-                    src={post.imageUrl}
-                    alt=""
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 58vw"
-                    priority
-                    className="object-cover"
-                  />
-                  <span aria-hidden className="absolute inset-y-0 start-0 w-1 bg-gold-500" />
-                  <p className="absolute bottom-0 start-0 bg-cream-50 px-5 py-3 font-display text-coord uppercase text-navy-950">
-                    {t(`kind.${post.kind}`)} · {date}
-                  </p>
-                </div>
-              ) : null}
-            </div>
-          </div>
-        </header>
+        <InteriorHero
+          layout="detail"
+          back={{ href: "/news", label: t("backToNews") }}
+          image={cover ? { src: cover, position: "center 40%" } : undefined}
+          eyebrow={
+            <>
+              <span>{t(`kind.${post.kind}`)}</span>
+              {category && <span className="text-white/85">{category.name[locale]}</span>}
+            </>
+          }
+          title={post.title[locale]}
+          lead={post.excerpt[locale]}
+        >
+          <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/85">
+            <time dateTime={post.publishedAt}>{date}</time>
+            {post.readMinutes ? (
+              <>
+                <span aria-hidden>·</span>
+                <span>{t("readTime", { minutes: post.readMinutes })}</span>
+              </>
+            ) : null}
+          </p>
+        </InteriorHero>
 
         <section className="bg-white text-navy-900">
           <div className="page-shell py-[clamp(4.5rem,7vw,7rem)]">

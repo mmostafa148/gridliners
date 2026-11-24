@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { V2Kicker } from "@/components/marketing/v2-kicker";
 
 /**
  * How the panel is run.
@@ -26,17 +27,19 @@ export async function SelectionProcess() {
   const rules = ["assignment", "complete", "nda", "recat"] as const;
 
   return (
-    <section className="relative overflow-hidden bg-navy-950 text-cream-100">
-      <div className="page-shell section-y relative">
-        <h2 className="text-h1 text-balance text-cream-50">{t("title")}</h2>
+    <section data-v2-band="jury-process" className="relative overflow-hidden bg-navy-900 text-white">
+      <div className="v2-shell section-y relative">
+        <V2Kicker name="process" />
+        <h2 className="text-h1 text-balance uppercase">{t("title")}</h2>
 
-        <dl className="mt-12 grid gap-x-14 gap-y-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+        <dl className="mt-12 grid gap-5 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
           {rules.map((rule) => (
-            <div key={rule}>
-              <dt className="text-h4 text-balance text-cream-50">
+            <div key={rule} className="min-h-44 bg-white p-6 text-navy-900">
+              <span aria-hidden className="mb-5 block size-2 bg-campaign-lime" />
+              <dt className="text-h4 text-balance uppercase">
                 {t(`${rule}Title`)}
               </dt>
-              <dd className="mt-3 max-w-[38ch] text-body-sm text-cream-200/80">
+              <dd className="mt-3 max-w-[38ch] text-body-sm text-navy-600">
                 {t(`${rule}Body`)}
               </dd>
             </div>

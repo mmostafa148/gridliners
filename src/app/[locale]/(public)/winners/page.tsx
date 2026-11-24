@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { PageHeader } from "@/components/marketing/page-header";
+import { DesignHero } from "@/components/marketing/design-hero";
 import { ClosingCta } from "@/components/marketing/closing-cta";
 import { WinnersYear } from "@/components/marketing/winners-year";
 import { EmptyState } from "@/components/shared/status-patterns";
@@ -63,7 +63,7 @@ export default async function WinnersPage({
 
   return (
     <>
-      <PageHeader title={t("meta.titleFallback")} lead={t("lead")} />
+      <DesignHero name="winners" title={t("title")} lead={t("lead")} />
 
       <section className="bg-white text-navy-900">
         <div className="page-shell section-y">

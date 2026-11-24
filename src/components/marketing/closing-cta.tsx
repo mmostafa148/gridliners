@@ -1,5 +1,7 @@
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 
+import { CompositionPixels } from "@/components/brand/composition-pixels";
 import { PixelGrid } from "@/components/brand/pixel-grid";
 import { Countdown } from "@/components/shared/countdown";
 import { Button } from "@/components/ui/button";
@@ -7,6 +9,7 @@ import { Link } from "@/i18n/navigation";
 import type { Cycle } from "@/lib/api/types";
 import { phasePresentation } from "@/lib/cycle-phase";
 import { cn } from "@/lib/utils";
+import { closingPixels } from "@/lib/website-v2-pixels";
 
 // Sixty-four cells must span at least one viewport. The original capped every
 // cell at 1.75rem, so the grid stopped short on wide displays. Keep that scale
@@ -50,6 +53,7 @@ export async function ClosingCta({
   groundAbove,
   selfHref,
   selfPrimaryFallback = false,
+  designImage,
 }: {
   cycle: Cycle;
   title: string;
@@ -88,7 +92,8 @@ export async function ClosingCta({
    * white. Making every caller name the ground keeps those states visible to
    * TypeScript instead of silently painting a navy seam in the wrong place.
    */
-  groundAbove: "bg-navy-950" | "bg-mist" | "bg-white";
+  groundAbove: "bg-navy-900" | "bg-navy-950" | "bg-mist" | "bg-white" | "bg-v2-cream";
+  designImage?: "poster" | "exhibition";
   /**
    * The route this section is rendered on. A secondary action pointing at it
    * is dropped: `phasePresentation` offers "How to enter" as the second action
@@ -146,7 +151,7 @@ export async function ClosingCta({
    * layout in the phases that do not, which is the same improvement rather
    * than a different band.
    */
-  const actionsOnEnd = !countdown;
+  const actionsOnEnd = !countdown && !designImage;
 
   const actions = (
     <div
@@ -163,7 +168,7 @@ export async function ClosingCta({
           asChild
           variant="award"
           size="cta"
-          className="w-full justify-between bg-cream-100 text-navy-900 sm:w-auto sm:justify-center"
+          className={cn("w-full justify-between bg-cream-100 text-navy-900 sm:w-auto sm:justify-center", designImage && "v2-primary")}
         >
           <Link href={primary.href}>{tCta(primary.labelKey)}</Link>
         </Button>
@@ -173,7 +178,7 @@ export async function ClosingCta({
           asChild
           variant="outline"
           size="cta"
-          className="w-full border-cream-100/40 bg-transparent text-cream-100 hover:bg-cream-100/10 hover:text-cream-50 sm:w-auto"
+          className={cn("w-full border-cream-100/40 bg-transparent text-cream-100 hover:bg-cream-100/10 hover:text-cream-50 sm:w-auto", designImage && "v2-secondary")}
         >
           <Link href={secondaryOverride.href}>{secondaryOverride.label}</Link>
         </Button>
@@ -182,13 +187,43 @@ export async function ClosingCta({
           asChild
           variant="outline"
           size="cta"
-          className="w-full border-cream-100/40 bg-transparent text-cream-100 hover:bg-cream-100/10 hover:text-cream-50 sm:w-auto"
+          className={cn("w-full border-cream-100/40 bg-transparent text-cream-100 hover:bg-cream-100/10 hover:text-cream-50 sm:w-auto", designImage && "v2-secondary")}
         >
           <Link href={phaseSecondary.href}>{tCta(phaseSecondary.labelKey)}</Link>
         </Button>
       ) : null}
     </div>
   );
+
+  if (designImage) {
+    const t = await getTranslations("v2");
+    const ground = {
+      "bg-navy-900": "var(--color-navy-900)",
+      "bg-navy-950": "var(--color-navy-950)",
+      "bg-mist": "var(--color-mist)",
+      "bg-white": "#fff",
+      "bg-v2-cream": "#fbeecc",
+    }[groundAbove];
+    const layers = closingPixels.map(([x, y, w, h, color]) =>
+      [x, y, w, h, color === "#0a1a3c" ? ground : color] as const,
+    );
+    return (
+      <section className="v2-closing relative isolate overflow-hidden text-white">
+        <CompositionPixels layers={layers} className="pointer-events-none absolute inset-x-0 top-0 h-[33.333cqw]" />
+        <div className="v2-closing-layout relative">
+          <div className="relative aspect-[7/3] overflow-hidden">
+            <Image src={`/media/v2/cta-${designImage}.webp`} alt="" fill sizes="(min-width: 1024px) 47vw, 88vw" className="object-cover" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="v2-closing-title">{t("closingTitle")}</h2>
+            <p className="mt-5 max-w-[42ch] text-body-lg text-white/85">{t("closingBody")}</p>
+            <div className="mt-7">{actions}</div>
+            {countdown && <Countdown target={countdown.target} label={tCountdown(countdown.labelKey)} tone="ceremonial" className="mt-7" />}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="relative overflow-hidden bg-blue-700 text-cream-100">

@@ -3,7 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { ClosingCta } from "@/components/marketing/closing-cta";
 import { EventOverview } from "@/components/marketing/event-overview";
 import { HonoraryStrip } from "@/components/marketing/honorary-strip";
-import { PageHeader } from "@/components/marketing/page-header";
+import { DesignActions } from "@/components/marketing/design-actions";
+import { DesignHero } from "@/components/marketing/design-hero";
+import { DesignReadout } from "@/components/marketing/design-readout";
 import { WinnerYears } from "@/components/marketing/winner-years";
 import { WinnersBoard } from "@/components/marketing/winners-board";
 import { EmptyState } from "@/components/shared/status-patterns";
@@ -46,25 +48,13 @@ export async function WinnersYear({ winners }: { winners: YearWinners }) {
   ]);
 
   const edition = ceremonies.find((row) => row.year === year) ?? null;
+  const finalists = await api.entries.list({ cycleId: winners.cycle.id, states: ["shortlisted"] });
   const hasResults = winners.medalCount > 0 || winners.honorary.length > 0;
   const hasOtherYears = years.some(({ cycle }) => cycle.year !== year);
   const ceremonyIsHeld = ceremonyHeld(winners.cycle);
-  const lastTier = winners.tiers.at(-1);
-  const winnersGround =
-    lastTier && lastTier.medalCount % 2 === 1 ? "bg-mist" : "bg-white";
-  const honoraryGround =
-    winners.honorary.length % 2 === 1 ? "bg-mist" : "bg-white";
-  const closingGround = hasOtherYears
-    ? "bg-mist"
-    : edition
-      ? ceremonyIsHeld
-        ? "bg-white"
-        : "bg-navy-950"
-      : winners.honorary.length
-        ? honoraryGround
-        : hasResults
-          ? winnersGround
-          : "bg-white";
+  const closingGround = hasOtherYears || edition
+    ? "bg-navy-900"
+    : winners.honorary.length ? "bg-v2-cream" : "bg-white";
 
   return (
     <>
@@ -78,10 +68,11 @@ export async function WinnersYear({ winners }: { winners: YearWinners }) {
           client's direction, which is where 1.6 put its own archive and why
           that screen's header switcher was struck out. One way to change year,
           not two. */}
-      <PageHeader eyebrow={String(year)} title={t("title")} lead={t("lead")} />
+      <DesignHero name="winners" eyebrow={String(year)} title={t("title")} lead={t("lead")} actions={<DesignActions cycle={activeCycle} />} />
+      <DesignReadout cycle={winners.cycle} entries={finalists.length} groups={winners.groupCount} />
 
       {hasResults ? (
-        <WinnersBoard tiers={winners.tiers} />
+        <WinnersBoard tiers={winners.tiers} year={year} />
       ) : (
         /* A real cycle whose results are not out. 2026 is in `voting`: its
            shortlist is public and its rankings are proposed only, so this
@@ -115,14 +106,10 @@ export async function WinnersYear({ winners }: { winners: YearWinners }) {
       {/* The archive at the foot, the way 1.6 ends. A reader who has finished
           this year's winners is exactly the reader who might want another one,
           and until here the page has given them no reason to leave. */}
-      <WinnerYears years={years} ceremonies={ceremonies} current={year} />
+      <WinnerYears years={years} ceremonies={ceremonies} current={year} design />
 
-      {/* `groundAbove` follows what actually renders above the seam: the
-          archive is mist and `EventOverview` is white, and the archive omits
-          itself when this is the only published edition. Left at the wrong one
-          the seam's cells read as a staircase cut across the ground rather than
-          a join. */}
       <ClosingCta
+        designImage="exhibition"
         cycle={activeCycle}
         title={tClosing("title")}
         body={tClosing("body")}

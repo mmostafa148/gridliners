@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { V2Kicker } from "@/components/marketing/v2-kicker";
 import Image from "next/image";
 
 import { CardTrack } from "@/components/marketing/card-track";
@@ -95,15 +96,16 @@ export async function Testimonials({ items }: { items: Testimonial[] }) {
   if (!items.length) return null;
 
   return (
-    <section className="bg-navy-950 text-cream-100">
-      <div className="page-shell section-y">
+    <section data-v2-band="home-voices" className="bg-[linear-gradient(var(--color-blue-700)_0_80%,white_80%)] text-cream-100">
+      <div className="v2-shell section-y">
         <CardTrack
           tone="dark"
           prevLabel={t("prev")}
           nextLabel={t("next")}
           heading={
             <div className="max-w-2xl">
-              <h2 className="text-h1 text-cream-100">{t("title")}</h2>
+              <V2Kicker name="voices" />
+              <h2 className="text-h1 uppercase text-white">{t("title")}</h2>
               <p className="mt-4 text-body-md text-cream-200/75">{t("lead")}</p>
             </div>
           }

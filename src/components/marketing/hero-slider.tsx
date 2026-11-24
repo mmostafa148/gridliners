@@ -14,7 +14,8 @@ import {
   useState,
 } from "react";
 
-import { PixelCopyGround, PixelOverlay } from "@/components/brand/pixel-overlay";
+import { CompositionPixels } from "@/components/brand/composition-pixels";
+import { heroCompositions } from "@/lib/website-v2-pixels";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { HeroSlide } from "@/lib/media";
@@ -40,6 +41,15 @@ import { cn } from "@/lib/utils";
 const COLUMNS = 7;
 const STEP = 0.055; // stagger between bands, seconds
 
+const copyScrim = <div aria-hidden className="scrim-copy pointer-events-none absolute inset-0" />;
+const campaignPixels = (
+  <CompositionPixels
+    layers={heroCompositions.home.layers}
+    referenceHeight={heroCompositions.home.height}
+    className="v2-home-pixels pointer-events-none absolute inset-x-0 bottom-0"
+  />
+);
+
 /**
  * `eager` is set on the first slide only. Everything here is lazy because a
  * slide that has not been reached should not be fetched, but the first one is
@@ -49,24 +59,21 @@ const STEP = 0.055; // stagger between bands, seconds
 function WideArt({ slide, eager = false }: { slide: HeroSlide; eager?: boolean }) {
   return (
     <>
-      <Image
-        src={slide.wide.src}
-        alt=""
-        fill
-        // The two variants are swapped with display, so both are in the markup
-        // at every width and both get preloaded by priority. Pinning the
-        // off-breakpoint size to 1px leaves the browser to fetch the smallest
-        // candidate for the one that is currently hidden instead of a second
-        // full-width picture.
-        sizes="(min-width: 1024px) 100vw, 1px"
-        priority={eager}
-        loading={eager ? "eager" : "lazy"}
-        style={{ objectPosition: slide.focus }}
-        className="object-cover rtl:-scale-x-100"
-      />
-      {/* Inside the frame, not over the stage, so the curtain reveals the
-          squares band by band along with the picture they belong to. */}
-      <PixelOverlay cells={slide.pixels.wide} />
+      <div className={cn("absolute", slide.copy === null ? "v2-home-photo" : "inset-0")}>
+        <Image
+          src={slide.wide.src}
+          alt=""
+          fill
+          sizes={slide.copy === null ? "(min-width: 1024px) 118vw, 1px" : "(min-width: 1024px) 100vw, 1px"}
+          priority={eager}
+          loading={eager ? "eager" : "lazy"}
+          style={{ objectPosition: slide.copy === null ? "center" : slide.focus }}
+          className="object-cover rtl:-scale-x-100"
+        />
+      </div>
+      {slide.copy === null ? null : copyScrim}
+      {/* Keep the approved artwork inside the curtain, with the photograph. */}
+      {slide.copy === null ? campaignPixels : null}
     </>
   );
 }
@@ -83,7 +90,8 @@ function PortraitArt({ slide, eager = false }: { slide: HeroSlide; eager?: boole
         loading={eager ? "eager" : "lazy"}
         className="object-cover object-[50%_12%]"
       />
-      <PixelOverlay cells={slide.pixels.portrait} />
+      {copyScrim}
+      {slide.copy === null ? campaignPixels : null}
     </>
   );
 }
@@ -91,8 +99,6 @@ function PortraitArt({ slide, eager = false }: { slide: HeroSlide; eager?: boole
 interface SliderApi {
   slides: HeroSlide[];
   index: number;
-  /** True once the scroll sequence has handed the screen to the picture. */
-  live: boolean;
   incoming: { to: number; dir: 1 | -1 } | null;
   go: (to: number, dir: 1 | -1) => void;
   step: (dir: 1 | -1) => void;
@@ -123,7 +129,6 @@ export function HeroSliderProvider({
 }) {
   const [index, setIndex] = useState(0);
   const [incoming, setIncoming] = useState<{ to: number; dir: 1 | -1 } | null>(null);
-  const [live, setLive] = useState(false);
 
   const bands = useRef<(HTMLDivElement | null)[]>([]);
   const fade = useRef<HTMLDivElement>(null);
@@ -191,7 +196,6 @@ export function HeroSliderProvider({
     if (!stage) return;
     const read = () => {
       const on = (stage as HTMLElement).dataset.heroLive !== undefined;
-      setLive(on);
       if (!on && !busy.current) setIndex(0);
     };
     read();
@@ -206,8 +210,8 @@ export function HeroSliderProvider({
   );
 
   const api = useMemo<SliderApi>(
-    () => ({ slides, index, live, incoming, go, step, bands, fade, base }),
-    [slides, index, live, incoming, go, step],
+    () => ({ slides, index, incoming, go, step, bands, fade, base }),
+    [slides, index, incoming, go, step],
   );
 
   return <SliderContext.Provider value={api}>{children}</SliderContext.Provider>;
@@ -300,8 +304,7 @@ export function HeroSliderControls() {
                 "grid size-9 place-items-center border transition-colors duration-300",
                 // Set in the data face, like every other number on the page.
                 "font-data text-[0.6875rem] leading-none",
-                // Its own ground, because the slides carry no overlay and a
-                // control cannot depend on what the picture happens to be doing
+                // A control cannot depend on what the picture happens to be doing
                 // underneath it — cream figures on the neon frame measured
                 // 1.02:1. Glass rather than a solid fill, so it belongs to the
                 // same family as the readout below.
@@ -341,19 +344,6 @@ export function HeroSliderControls() {
           ))}
         </div>
     </div>
-  );
-}
-
-/** The copy's field, in the copy's own column. Follows the active slide. */
-export function HeroSliderCopyGround() {
-  const { slides, index, live } = useSlider();
-  // Reassembles when the sequence hands over, and again on every slide, since
-  // each slide's field is a different arrangement arriving in its own right.
-  return (
-    <PixelCopyGround
-      cells={slides[index].copyCluster}
-      reveal={live ? index + 1 : 0}
-    />
   );
 }
 

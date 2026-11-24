@@ -96,8 +96,8 @@ export async function CycleRoute({ cycle }: { cycle: Cycle }) {
   }));
 
   return (
-    <section className="bg-white">
-      <div className="page-shell section-y">
+    <section data-v2-band="entry-phases" className="bg-white">
+      <div className="v2-shell section-y">
         {/* Rendered inline rather than through `SectionHeading`, so the head
             fills the width the way the cost section's does. The shared
             component stacks all three on the start edge, which left this
@@ -109,7 +109,7 @@ export async function CycleRoute({ cycle }: { cycle: Cycle }) {
             <p className="font-display text-coord uppercase text-blue-700">
               {t("eyebrow")}
             </p>
-            <h2 className="mt-4 text-h1 text-balance">{t("title")}</h2>
+            <h2 className="mt-4 text-h1 text-balance uppercase">{t("title")}</h2>
           </div>
           <p className="max-w-[52ch] text-body-md text-navy-600 lg:col-span-5 lg:col-start-8">
             {t("description")}
@@ -146,7 +146,7 @@ export async function CycleRoute({ cycle }: { cycle: Cycle }) {
                 // Six cards with air between them, not one plate ruled into
                 // sixths. The gap matches the tier plates on this page, so the
                 // two sections separate their parts by the same distance.
-                s.isCurrent ? "bg-navy-950 text-cream-100" : "bg-mist",
+                s.isCurrent ? "bg-blue-700 text-white" : "bg-mist",
               )}
             >
               {/* The chip's height is reserved in every cell, not only the one
@@ -157,7 +157,7 @@ export async function CycleRoute({ cycle }: { cycle: Cycle }) {
                 <p
                   aria-hidden
                   className={cn(
-                    "font-data text-data-md leading-none tabular-nums",
+                    "font-display text-h3 leading-none tabular-nums",
                     // 16px is not large text, so 4.5:1 applies. `navy-500` is
                     // 3.45:1 and has been reached for twice in this file.
                     s.isCurrent ? "text-gold" : "text-navy-600",
@@ -166,11 +166,16 @@ export async function CycleRoute({ cycle }: { cycle: Cycle }) {
                   {String(s.i + 1).padStart(2, "0")}
                 </p>
                 {s.isCurrent ? (
-                  <span className="inline-flex items-center gap-2 bg-gold-deep px-2 py-0.5 font-display text-coord uppercase text-cream-50">
-                    <span className="size-1.5 bg-cream-50/70" aria-hidden />
+                  <span className="inline-flex items-center gap-2 bg-campaign-lime px-2 py-0.5 font-display text-coord uppercase text-navy-900">
+                    <span className="size-1.5 bg-navy-900/70" aria-hidden />
                     {t("now")}
                   </span>
                 ) : null}
+                <span className="ms-auto flex gap-1" aria-hidden>
+                  {stations.map((dot) => (
+                    <span key={dot.phase} className={cn("size-1.5", dot.i <= s.i ? s.isCurrent ? "bg-campaign-lime" : "bg-blue-700" : "bg-current opacity-20")} />
+                  ))}
+                </span>
               </div>
 
               {/* A two-line floor, so six cells put their dates and their prose

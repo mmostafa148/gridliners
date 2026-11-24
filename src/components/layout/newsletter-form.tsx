@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
  * the footer's input, and the band's error described the footer's field. A
  * screen reader reached an unlabelled box. `useId` gives each instance its own.
  */
-export function NewsletterForm({ className }: { className?: string }) {
+export function NewsletterForm({ className, design = false }: { className?: string; design?: boolean }) {
   const t = useTranslations("footer");
   const locale = useLocale();
   const [done, setDone] = useState(false);
@@ -111,8 +111,10 @@ export function NewsletterForm({ className }: { className?: string }) {
             "flex size-12 shrink-0 items-center justify-center bg-cream-100 text-navy-900",
             "transition-colors hover:bg-cream-50 disabled:opacity-70",
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream-100",
+            design && "ms-2 w-auto gap-3 bg-campaign-teal px-4 font-display text-coord uppercase",
           )}
         >
+          {design && <span>{t("subscribe")}</span>}
           {pending ? (
             <Loader2 className="size-4 animate-spin" aria-hidden />
           ) : (

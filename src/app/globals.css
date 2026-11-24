@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./website-v2.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -804,24 +805,6 @@ html[lang="ar"] {
   }
 }
 
-/* --- Hero copy field ---------------------------------------------------------
-   Arrives with the slides, not before them. Rendered from first paint it put
-   solid brand-blue squares on the opening screen, over the ambient field the
-   dotted mark sits on, which is a different piece of design entirely. */
-.hero-copy-ground {
-  visibility: hidden;
-}
-
-[data-hero-live] .hero-copy-ground {
-  visibility: visible;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-copy-ground {
-    visibility: visible;
-  }
-}
-
 /* --- Hero copy, per slide ----------------------------------------------------
    The cycle's own headline belongs to the first frame only. On the others it
    steps aside for that slide's copy, in CSS rather than by unmounting: the
@@ -1063,21 +1046,6 @@ html[lang="ar"] {
 @utility dotted-logo {
   -webkit-mask-image: url("/brand/logo-horizontal-dotted.svg");
   mask-image: url("/brand/logo-horizontal-dotted.svg");
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-  background-color: currentColor;
-}
-
-/* The wordmark without the icon, for the footer: the G is already in the header
-   and in the lockup above this, and dropping it lets the type run the full width
-   of the viewport instead of giving a third of that width back to a repeat. */
-@utility dotted-logotype {
-  -webkit-mask-image: url("/brand/logo-logotype-dotted.svg");
-  mask-image: url("/brand/logo-logotype-dotted.svg");
   -webkit-mask-size: contain;
   mask-size: contain;
   -webkit-mask-repeat: no-repeat;

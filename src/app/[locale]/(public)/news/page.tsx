@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { CardTrack } from "@/components/marketing/card-track";
+import { ClosingCta } from "@/components/marketing/closing-cta";
+import { EditorialBento } from "@/components/marketing/editorial-bento";
 import { InterviewStrip } from "@/components/marketing/interview-strip";
 import { NewsFilters, NewsPagination, newsHref } from "@/components/marketing/news-controls";
 import { NewsletterBand } from "@/components/marketing/newsletter-band";
-import { PageHeader } from "@/components/marketing/page-header";
+import { DesignHero } from "@/components/marketing/design-hero";
 import { PostCard } from "@/components/marketing/post-card";
+import { V2Kicker } from "@/components/marketing/v2-kicker";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { api } from "@/lib/api";
 import type { NewsKind } from "@/lib/api/types";
-import { cn } from "@/lib/utils";
 
 /**
  * The media centre.
@@ -78,7 +79,13 @@ export default async function NewsPage({
   const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
 
   const t = await getTranslations("news");
-  const categories = await api.content.postCategories();
+  const [tV2, tPost, tClosing, cycle, categories] = await Promise.all([
+    getTranslations("v2"),
+    getTranslations("post"),
+    getTranslations("home.closing"),
+    api.cycles.getActive(),
+    api.content.postCategories(),
+  ]);
   const category = categories.find((c) => c.slug === categorySlug);
   const current = { kind, category: category?.slug, page };
 
@@ -98,59 +105,44 @@ export default async function NewsPage({
 
   return (
     <>
-      <PageHeader eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
+      <DesignHero name="news" eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
 
-      {latest.length && unfiltered ? (
-        <section aria-labelledby="latest-title" className="bg-white text-navy-900">
-          <div className="page-shell section-y">
-            <CardTrack
-              heading={
-                <h2 id="latest-title" className="text-h1 text-balance">
-                  {t("latest")}
-                </h2>
-              }
-              prevLabel={t("previous")}
-              nextLabel={t("next")}
-            >
-              {latest.map((post) => (
-                <li
-                  key={post.slug}
-                  className={cn(
-                    "shrink-0 snap-start",
-                    "basis-[82%] sm:basis-[calc((100%-1.5rem)/2)]",
-                    "lg:basis-[calc((100%-3rem)/3)] xl:basis-[calc((100%-4.5rem)/4)]",
-                  )}
-                >
-                  <PostCard post={post} categories={categories} locale={locale} />
-                </li>
-              ))}
-            </CardTrack>
+      {latest.length > 0 && unfiltered && (
+        <section data-v2-band="news-latest" aria-labelledby="latest-title" className="bg-white text-navy-900">
+          <div className="v2-shell section-y">
+            <V2Kicker name="latest" />
+            <h2 id="latest-title" className="text-h1 uppercase">{tV2("journalLatest")}</h2>
+            <EditorialBento items={latest} locale={locale}
+              labels={{ article: tPost("kind.article"), news: tPost("kind.news"), interview: tPost("kind.interview"), event: tPost("kind.event") }}
+            />
           </div>
         </section>
-      ) : null}
+      )}
 
-      <section aria-labelledby="archive-title" className="bg-mist text-navy-900">
-        <div className="page-shell section-y">
+      <InterviewStrip interviews={interviewSet.items} locale={locale} />
+
+      <section data-v2-band="news-archive" aria-labelledby="archive-title" className="bg-mist text-navy-900">
+        <div className="v2-shell section-y">
           {/* Visible now, and named for what it holds. It was `sr-only` while
               the section opened straight onto its filter row; a control row
               with no heading over it is a query builder, not a section. */}
-          <h2 id="archive-title" className="text-h1 text-balance">
-            {t("archiveTitle")}
-          </h2>
+          <V2Kicker name="blogs" />
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
+            <h2 id="archive-title" className="text-h1 uppercase">{t("archiveTitle")}</h2>
+            <p className="font-display text-coord uppercase text-navy-600" aria-live="polite">
+              {listing.total === 1 ? t("resultsOne") : t("results", { count: listing.total })}
+            </p>
+          </div>
 
           <div className="mt-10">
             <NewsFilters categories={categories} current={current} locale={locale} />
           </div>
 
-          <p className="mt-8 font-display text-coord uppercase text-navy-600" aria-live="polite">
-            {listing.total === 1 ? t("resultsOne") : t("results", { count: listing.total })}
-          </p>
-
           {listing.items.length ? (
             <ul className="mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:mt-10 lg:grid-cols-3">
               {listing.items.map((post) => (
-                <li key={post.slug} className="h-full">
-                  <PostCard post={post} categories={categories} locale={locale} />
+                <li key={post.slug} className="h-full bg-white">
+                  <PostCard post={post} categories={categories} locale={locale} design />
                 </li>
               ))}
             </ul>
@@ -168,15 +160,16 @@ export default async function NewsPage({
             </div>
           )}
 
-          <div className="mt-14">
-            <NewsPagination page={listing.page} pages={listing.pages} current={current} />
-          </div>
+          {listing.pages > 1 ? (
+            <div className="mt-14">
+              <NewsPagination page={listing.page} pages={listing.pages} current={current} />
+            </div>
+          ) : null}
         </div>
       </section>
 
-      <InterviewStrip interviews={interviewSet.items} locale={locale} />
-
-      <NewsletterBand title={t("newsletterTitle")} lead={t("newsletterLead")} />
+      <NewsletterBand title={t("newsletterTitle")} lead={t("newsletterLead")} design />
+      <ClosingCta cycle={cycle} title={tClosing("title")} body={tClosing("body")} countdown={false} designImage="exhibition" groundAbove="bg-navy-900" />
     </>
   );
 }

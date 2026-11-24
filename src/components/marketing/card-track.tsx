@@ -133,6 +133,7 @@ export function CardTrack({
       <ul
         ref={track}
         data-motion-track
+        data-scroll-end={atEnd || undefined}
         className={cn(
           "mt-12 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-1",
           "motion-reduce:scroll-auto",

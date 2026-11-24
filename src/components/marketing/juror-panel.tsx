@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { JurorCard } from "@/components/marketing/juror-card";
+import { V2Kicker } from "@/components/marketing/v2-kicker";
 import { EmptyState } from "@/components/shared/status-patterns";
 import type { Locale } from "@/i18n/routing";
 import type { Juror, ParentCategory } from "@/lib/api/types";
@@ -48,11 +49,14 @@ export async function JurorPanel({
   const parentName = new Map(parents.map((p) => [p.id, p.name[locale]]));
 
   return (
-    <section className="bg-mist text-navy-900">
-      <div className="page-shell section-y">
+    <section data-v2-band="jury-panel" className="bg-navy-900 text-white">
+      <div className="v2-shell section-y">
         <div className="grid gap-x-16 gap-y-5 lg:grid-cols-12 lg:items-end">
-          <h2 className="text-h1 text-balance lg:col-span-5">{t("title")}</h2>
-          <p className="max-w-[54ch] text-body-md text-navy-600 lg:col-span-6 lg:col-start-7">
+          <div className="lg:col-span-6">
+            <V2Kicker name="panel" />
+            <h2 className="text-h1 uppercase">{t("title")}</h2>
+          </div>
+          <p className="max-w-[54ch] text-body-md text-white/85 lg:col-span-6 lg:col-start-7">
             {t("description")}
           </p>
         </div>
@@ -67,13 +71,13 @@ export async function JurorPanel({
             description={tEmpty("description")}
           />
         ) : (
-          <ul className="mt-12 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3">
+          <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:mt-[6.1vw] lg:gap-x-[3.3333vw] lg:gap-y-[1.6667vw]">
             {active.map((juror) => (
               <li key={juror.id} className="flex">
                 <JurorCard
                   juror={juror}
                   locale={locale}
-                  className="w-full"
+                  className="v2-juror w-full"
                   scopeNames={juror.assignedParentCategoryIds
                     .map((id) => parentName.get(id))
                     .filter((name): name is string => Boolean(name))}

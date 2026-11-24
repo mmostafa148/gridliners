@@ -9,9 +9,9 @@ import {
 import { ArrowRight } from "lucide-react";
 
 import { ClosingCta } from "@/components/marketing/closing-cta";
+import { InteriorHero } from "@/components/marketing/interior-hero";
 import { ProjectGallery } from "@/components/marketing/project-gallery";
 import { ProjectShareDock } from "@/components/marketing/project-share-dock";
-import { WinnerPortrait } from "@/components/marketing/winner-portrait";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { api } from "@/lib/api";
@@ -112,40 +112,11 @@ export async function generateMetadata({
   };
 }
 
-/**
- * The award's metal, in the three roles the approved winners card gives it:
- * cells over the portrait, a rule across the head, and a plate at its end.
- * Taken from `winners-board.tsx` rather than re-invented, because this page is
- * the detail view of that card and must not speak a second dialect.
- */
-const METAL: Record<
-  AwardColorway,
-  { cell: string; rule: string; plate: string; ink: string }
-> = {
-  gold: {
-    cell: "bg-gold",
-    rule: "bg-gold",
-    plate: "bg-gold text-navy-900",
-    ink: "text-gold",
-  },
-  silver: {
-    cell: "bg-silver",
-    rule: "bg-silver",
-    plate: "bg-silver text-navy-900",
-    ink: "text-silver",
-  },
-  bronze: {
-    cell: "bg-bronze",
-    rule: "bg-bronze",
-    plate: "bg-bronze text-white",
-    ink: "text-bronze",
-  },
-  honorary: {
-    cell: "bg-cream-100",
-    rule: "bg-cream-100",
-    plate: "bg-cream-100 text-navy-900",
-    ink: "text-cream-100",
-  },
+const METAL: Record<AwardColorway, string> = {
+  gold: "bg-gold text-navy-900",
+  silver: "bg-silver text-navy-900",
+  bronze: "bg-bronze text-navy-950",
+  honorary: "bg-cream-100 text-navy-900",
 };
 
 /** The place, as the winners page states it. */
@@ -208,97 +179,50 @@ export default async function AwardPage({
 
   return (
     <>
-      {/* ---- the winner, the metal and the record ------------------------ */}
-      <section className="bg-navy-950 pt-[4.5rem] text-cream-100">
-        <div className="grid md:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)]">
-          <WinnerPortrait
-            photo={portraitFor(award)}
-            slug={award.id}
-            metal={metal.cell}
-            dir={locale === "ar" ? "rtl" : "ltr"}
-            className="min-h-[24rem] bg-transparent md:min-h-[36rem]"
-          />
-
-          <div className="flex flex-col justify-center gap-7 px-6 py-12 sm:px-10 md:py-16 lg:px-14">
-            {/* The head, the same device the winners card uses: the award word
-                at the start, the metal across the measure, the place on its own
-                plate at the far end. */}
-            <span className="flex items-center gap-5">
-              <span className="shrink-0 font-display text-coord uppercase text-cream-200/70">
-                {t("official")}
-              </span>
-              <span aria-hidden className={cn("h-px flex-1", metal.rule)} />
-              <span
-                aria-hidden
-                className={cn(
-                  "shrink-0 px-4 py-1.5 font-data text-data-lg leading-none tabular-nums",
-                  metal.plate,
-                )}
-              >
-                {award.kind === "medal" ? RANK[award.level] : award.cycle.year}
-              </span>
-            </span>
-
-            <p className={cn("font-display text-h2 uppercase", metal.ink)}>
+      <InteriorHero
+        layout="detail"
+        portrait
+        image={{ src: portraitFor(award), position: "center bottom" }}
+        eyebrow={
+          <>
+            <span>{t("official")}</span>
+            <span className={cn("inline-flex flex-wrap gap-x-2 px-3 py-1.5", metal)}>
               {name}
-            </p>
-
-            <h1 className="text-balance font-display text-display-md leading-[0.95] text-cream-50">
-              {award.holder}
-            </h1>
-
-            {/* Group, tier and country on one line, slash-separated, exactly as
-                the winners card sets its own record line. */}
-            <p className="flex flex-wrap items-baseline gap-x-3 font-display text-coord uppercase text-cream-200/70">
-              {award.kind === "medal" ? (
+              <span aria-hidden>·</span>
+              {award.kind === "medal" ? RANK[award.level] : award.cycle.year}
+            </span>
+          </>
+        }
+        title={award.holder}
+        lead={award.kind === "honorary" ? award.citation : undefined}
+      >
+        <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-2 font-display text-coord uppercase text-white/90">
+          {award.kind === "medal" ? (
+            <>
+              <span>{award.subCategory.name[locale]}</span>
+              <span aria-hidden>/</span>
+              <span>{tTier(award.tier)}</span>
+              {award.entry && (
                 <>
-                  <span className="text-cream-50">
-                    {award.subCategory.name[locale]}
-                  </span>
-                  <span aria-hidden className="text-cream-200/30">
-                    /
-                  </span>
-                  <span>{tTier(award.tier)}</span>
-                  {award.entry ? (
-                    <>
-                      <span aria-hidden className="text-cream-200/30">
-                        /
-                      </span>
-                      <span>{countryName(award.entry.country, locale)}</span>
-                    </>
-                  ) : null}
+                  <span aria-hidden>/</span>
+                  <span>{countryName(award.entry.country, locale)}</span>
                 </>
-              ) : (
-                <span className="text-cream-50">{t("citation")}</span>
               )}
-            </p>
-
-            {award.kind === "honorary" ? (
-              <p className="max-w-[52ch] text-body-lg leading-relaxed text-cream-100">
-                {award.citation}
-              </p>
-            ) : null}
-
-            <p className="max-w-[56ch] text-body-sm text-cream-200/70">
-              {award.kind === "medal"
-                ? t("officialNote", { year: award.cycle.year })
-                : t("honoraryNote")}
-            </p>
-
-            {/* The count closes the record, on its own rule, the way the card
-                foot does. An honorary designation is not voted, so it has no
-                count and gets the year instead. */}
-            {award.kind === "medal" ? (
-              <p className="mt-3 flex items-center gap-2 border-t border-cream-50/20 pt-5 font-display text-coord uppercase text-cream-200/70">
-                <span className="font-data text-data-md tabular-nums text-cream-50">
-                  {format.number(award.votes)}
-                </span>
-                {t("votes")}
-              </p>
-            ) : null}
-          </div>
-        </div>
-      </section>
+            </>
+          ) : <span>{t("citation")}</span>}
+        </p>
+        <p className="mt-4 max-w-[56ch] text-body-sm text-white/85">
+          {award.kind === "medal"
+            ? t("officialNote", { year: award.cycle.year })
+            : t("honoraryNote")}
+        </p>
+        {award.kind === "medal" && (
+          <p className="mt-5 flex items-center gap-2 border-t border-white/25 pt-4 font-display text-coord uppercase">
+            <span className="font-data text-data-md tabular-nums">{format.number(award.votes)}</span>
+            {t("votes")}
+          </p>
+        )}
+      </InteriorHero>
 
       {/* ---- the work it was given for ----------------------------------- */}
       {award.entry ? (

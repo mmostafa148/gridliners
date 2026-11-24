@@ -13,7 +13,7 @@ import { CategoryIndex } from "@/components/marketing/category-index";
 import { ClosingCta } from "@/components/marketing/closing-cta";
 import { CycleRoute } from "@/components/marketing/cycle-route";
 import { EntryCost } from "@/components/marketing/entry-cost";
-import { PageHeader } from "@/components/marketing/page-header";
+import { InteriorHero } from "@/components/marketing/interior-hero";
 import { SubmissionGuidelines } from "@/components/marketing/submission-guidelines";
 import { WinnerYears } from "@/components/marketing/winner-years";
 import type { Locale } from "@/i18n/routing";
@@ -102,7 +102,7 @@ export default async function AwardsHubPage({
 
   return (
     <>
-      <PageHeader eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
+      <InteriorHero image={{ src: "/media/winners-stage.jpg", position: "center 42%" }} eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
 
       {/* Overview, branch 1: the award story, as About tells it. */}
       <AboutStory />

@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { V2Kicker } from "@/components/marketing/v2-kicker";
 
 import type { Locale } from "@/i18n/routing";
 import type { ParentCategory, SubCategory } from "@/lib/api/types";
@@ -45,16 +46,17 @@ export async function CategoryIndex({
   const rules = ["base", "additional", "sameParent", "fee"] as const;
 
   return (
-    <section className="bg-mist text-navy-900">
-      <div className="page-shell section-y">
-        <h2 className="text-h1 text-balance">{t("rules.title")}</h2>
+    <section data-v2-band="category-rules" className="bg-navy-900 text-white">
+      <div className="v2-shell section-y">
+        <V2Kicker name="entryRules" />
+        <h2 className="text-h1 text-balance uppercase">{t("rules.title")}</h2>
 
         {/* Four rules, numbered, because they are a composition read in order:
             the base comes first and the fee follows from what you added. This
             is one of the few places on the site where numbering is honest. */}
-        <ol className="mt-10 grid gap-x-14 gap-y-8 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
+        <ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
           {rules.map((rule, i) => (
-            <li key={rule}>
+            <li key={rule} className="min-h-40 bg-white p-6 text-navy-900">
               <p
                 aria-hidden
                 className="font-data text-data-md leading-none tabular-nums text-blue-700"
@@ -70,10 +72,10 @@ export async function CategoryIndex({
 
         <div className="mt-14 border-t border-navy-900/15 pt-9 lg:mt-16">
           <div className="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-2">
-            <h3 className="font-display text-coord uppercase text-navy-600">
+            <h3 className="font-display text-coord uppercase text-white">
               {t("index.label")}
             </h3>
-            <p className="max-w-[52ch] text-body-sm text-navy-600">
+            <p className="max-w-[52ch] text-body-sm text-white/80">
               {t("index.legend")}
             </p>
           </div>
@@ -86,15 +88,15 @@ export async function CategoryIndex({
               <li key={parent.id}>
                 <a
                   href={`#${parent.id}`}
-                  className="group flex h-full flex-col justify-between gap-6 bg-navy-950 px-5 py-5 text-cream-100 transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                  className="group flex h-full flex-col justify-between gap-4 bg-white px-4 py-5 text-navy-900 transition-colors hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
                 >
                   {/* The name, at the size the code used to sit at. The cell
                       was built around two letters and is now built around the
                       thing they stood for; nothing else about it changed. */}
-                  <span className="text-h4 text-balance text-cream-50">
+                  <span className="text-h4 text-balance">
                     {parent.name[locale]}
                   </span>
-                  <span className="font-display text-coord uppercase text-cream-200/70">
+                  <span className="font-display text-coord uppercase text-navy-600">
                     {t("group.count", { count: countFor(parent.id) })}
                   </span>
                 </a>

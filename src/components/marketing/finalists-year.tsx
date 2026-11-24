@@ -3,7 +3,9 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ArchiveYears } from "@/components/marketing/archive-years";
 import { ClosingCta } from "@/components/marketing/closing-cta";
 import { EventOverview } from "@/components/marketing/event-overview";
-import { PageHeader } from "@/components/marketing/page-header";
+import { DesignActions } from "@/components/marketing/design-actions";
+import { DesignHero } from "@/components/marketing/design-hero";
+import { DesignReadout } from "@/components/marketing/design-readout";
 import { ShortlistBoard } from "@/components/marketing/shortlist-board";
 import { VotingBanner } from "@/components/marketing/voting-banner";
 import { api } from "@/lib/api";
@@ -44,15 +46,7 @@ export async function FinalistsYear({ shortlist }: { shortlist: YearShortlist })
   const votingOpen = votingIsOpen(activeCycle, year);
   const ceremonyIsHeld = ceremonyHeld(shortlist.cycle);
   const hasOtherYears = years.some(({ cycle }) => cycle.year !== year);
-  const closingGround = hasOtherYears
-    ? "bg-mist"
-    : edition
-      ? ceremonyIsHeld
-        ? "bg-white"
-        : "bg-navy-950"
-      : votingOpen
-        ? "bg-navy-950"
-        : "bg-white";
+  const closingGround = hasOtherYears || edition ? "bg-navy-900" : "bg-white";
 
   return (
     <>
@@ -68,7 +62,9 @@ export async function FinalistsYear({ shortlist }: { shortlist: YearShortlist })
           open, against a row of bare years (§1.6 `[map-update]`, 2026-08-25). */}
       {/* The page name is the title and the year is the label above it - the
           arrangement every other inner page already uses. */}
-      <PageHeader eyebrow={String(year)} title={t("title")} lead={t("lead")} />
+      <DesignHero name="finalists" eyebrow={String(year)} title={t("title")} lead={t("lead")} actions={<DesignActions cycle={activeCycle} />} />
+      <DesignReadout cycle={shortlist.cycle} entries={shortlist.finalistCount} groups={shortlist.slateCount} />
+      {votingOpen ? <VotingBanner /> : null}
 
       {/* The shortlist first. The page is called Finalists and this is the
           payload; the ceremony overview and the voting banner used to stand
@@ -88,7 +84,6 @@ export async function FinalistsYear({ shortlist }: { shortlist: YearShortlist })
           voting is open, above the fold on every page, so what is left here is
           the explanation - who decided what, and how a vote is cast - and that
           belongs with the work it is about. */}
-      {votingOpen ? <VotingBanner /> : null}
 
       {/* Photography only on a year whose ceremony has happened. On the open
           year this publishes the city and the venue and nothing else: a stage
@@ -107,11 +102,8 @@ export async function FinalistsYear({ shortlist }: { shortlist: YearShortlist })
       {/* `selfPrimaryFallback`, because during `voting` the phase's own primary
           action is this exact route. Without it the page would close on a
           button back to the top of itself. */}
-      {/* `ArchiveYears` sits directly above and it is mist, so the seam's cells
-          are mist. Left at the navy default they were a dark staircase cutting
-          across a light ground - the seam reading as a cut, which is the one
-          thing the device must not do. */}
       <ClosingCta
+        designImage="poster"
         cycle={activeCycle}
         title={tClosing("title")}
         body={tClosing("body")}

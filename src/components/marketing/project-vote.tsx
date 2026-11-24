@@ -92,7 +92,10 @@ function Count({ size }: { size: "hero" | "bar" }) {
   const { count } = useVote();
   const t = useTranslations("project.standing");
   return (
-    <p className="flex items-baseline gap-3">
+    <p className={cn(
+      "flex items-baseline gap-3",
+      size === "bar" && "max-[24rem]:flex-col max-[24rem]:gap-0.5",
+    )}>
       <span
         className={cn(
           "font-data leading-none tabular-nums text-cream-50",
@@ -205,6 +208,7 @@ export function VoteBar() {
       <div ref={sentinel} aria-hidden className="h-px w-full" />
       <div
         id="vote-bar"
+        inert={!docked}
         // `--chrome-h` is what the layout says the fixed chrome measures, so
         // the bar docks against it rather than under it - and stays correct
         // on a day when no announcement is live and the bar above is gone.
@@ -221,7 +225,7 @@ export function VoteBar() {
           <p className="hidden min-w-0 truncate font-display text-coord uppercase text-cream-200/75 sm:block">
             {t("title")}
           </p>
-          <div className="flex shrink-0 items-center gap-5">
+          <div className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 sm:flex sm:w-auto sm:shrink-0 sm:gap-5">
             <Count size="bar" />
             {state === "open" ? (
               voted ? (
@@ -229,7 +233,12 @@ export function VoteBar() {
                   {t("voted")}
                 </p>
               ) : (
-                <Button size="cta-sm" variant="secondary" onClick={open}>
+                <Button
+                  size="cta-sm"
+                  variant="secondary"
+                  className="max-sm:h-auto max-sm:min-h-11 max-sm:whitespace-normal max-sm:px-2 max-sm:py-1.5 max-sm:text-center max-sm:leading-tight"
+                  onClick={open}
+                >
                   {t("vote")}
                 </Button>
               )

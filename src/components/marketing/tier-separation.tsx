@@ -1,28 +1,14 @@
 import { getTranslations } from "next-intl/server";
 
-import type { Cycle } from "@/lib/api/types";
+import type { Cycle, Tier } from "@/lib/api/types";
 import { TIERS } from "@/lib/api/types";
 
-/**
- * Judged through the same frame.
- *
- * The map used to call for "the three metal frames visual". Metals are award
- * levels, and the three things this section is about are participation tiers, so
- * drawing one with the other would say that a company is gold and a student is
- * bronze. That is the opposite of the section's own argument, and the map was
- * amended before this was built (see the `[map-update]` note in
- * gridliners-content-map.md §1.5).
- *
- * So there is no device here at all, and the absence is the argument. Three
- * columns, identical in every respect: same width, same type, same weight, same
- * ground, no ordering, no ornament, nothing that could be read as a ladder. The
- * only thing that differs between them is the number, and the copy beside it
- * says why that is not a ranking either: each tier is measured inside itself, so
- * each has its own bar.
- *
- * Written in the source order the tiers are declared in (`TIERS`), which is the
- * model's own order and not a judgement.
- */
+const colors: Record<Tier, string> = {
+  students: "#2fd3c5",
+  freelancers: "#950099",
+  corporate: "#2123bc",
+};
+
 export async function TierSeparation({ cycle }: { cycle: Cycle }) {
   const [t, tTier] = await Promise.all([
     getTranslations("jury.fairness"),
@@ -30,44 +16,38 @@ export async function TierSeparation({ cycle }: { cycle: Cycle }) {
   ]);
 
   return (
-    <section className="bg-mist text-navy-900">
-      <div className="page-shell section-y">
-        <div className="grid gap-x-16 gap-y-6 lg:grid-cols-12 lg:items-end">
-          <h2 className="text-h1 text-balance lg:col-span-5">{t("title")}</h2>
-          <div className="lg:col-span-6 lg:col-start-7">
-            <p className="max-w-[54ch] text-body-md text-navy-600">
-              {t("body")}
-            </p>
-            <p className="mt-4 max-w-[54ch] text-body-sm text-navy-600">
-              {t("note")}
-            </p>
+    <section data-v2-band="jury-tiers" className="bg-white text-navy-900">
+      <div className="v2-shell section-y">
+        <div className="grid gap-5 lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-20">
+          <div>
+            <p className="v2-index-kicker">{t("thresholdLabel")}</p>
+            <h2 className="mt-3 max-w-[21ch] text-h1 uppercase">{t("title")}</h2>
+          </div>
+          <div className="max-w-[54ch] text-body-md text-navy-700">
+            <p>{t("body")}</p>
+            <p className="mt-3">{t("note")}</p>
           </div>
         </div>
-
-        {/* Three equal columns. Equality is the whole statement, so nothing may
-            distinguish them: no metal, no order, no size difference, no accent
-            on one of them. */}
-        <ul className="mt-12 grid gap-6 sm:grid-cols-3 lg:mt-16">
-          {TIERS.map((tier) => (
-            <li key={tier} className="bg-white px-7 py-8 sm:px-8 sm:py-9">
-              <h3 className="min-h-[2.6em] text-h3 text-balance">
-                {tTier(tier)}
-              </h3>
-              <dl className="mt-6 border-t border-navy-900/12 pt-5">
-                <dt className="font-display text-coord uppercase text-navy-600">
-                  {t("thresholdLabel")}
-                </dt>
-                <dd className="mt-2 font-data text-h2 leading-none tabular-nums text-navy-900">
-                  {cycle.shortlistThresholds[tier]}
+        <dl className="mt-10 grid gap-5 lg:mt-14">
+          {TIERS.map((tier) => {
+            const threshold = cycle.shortlistThresholds[tier];
+            return (
+              <div key={tier} className="grid gap-2 sm:grid-cols-[minmax(10rem,1fr)_4fr] sm:items-center">
+                <dt className="text-xs font-bold uppercase tracking-wide">{tTier(tier)}</dt>
+                <dd className="relative flex h-9 items-center" aria-label={`${t("thresholdLabel")}: ${threshold}`}>
+                  <span aria-hidden className="v2-meter absolute inset-0" style={{ backgroundColor: colors[tier] }}>
+                    <span className="absolute inset-y-0 start-0 bg-navy-900" style={{ width: `${threshold}%` }} />
+                  </span>
+                  <span aria-hidden className="absolute bg-white px-1.5 py-0.5 text-xs font-bold tabular-nums text-navy-900"
+                    style={{ insetInlineStart: `min(calc(${threshold}% + 0.25rem), calc(100% - 2.25rem))` }}>
+                    {threshold}
+                  </span>
                 </dd>
-              </dl>
-            </li>
-          ))}
-        </ul>
-
-        <p className="mt-8 max-w-[60ch] text-body-sm text-navy-600">
-          {t("reasoning")}
-        </p>
+              </div>
+            );
+          })}
+        </dl>
+        <p className="mt-6 text-body-sm text-navy-700">{t("reasoning")}</p>
       </div>
     </section>
   );

@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { V2Kicker } from "@/components/marketing/v2-kicker";
 
 /**
  * How judging works, and the framework it works through.
@@ -33,22 +34,26 @@ export async function JudgingFrame() {
   const facts = ["scale", "criteria", "threshold", "rank"] as const;
 
   return (
-    <section className="bg-white text-navy-900">
-      <div className="page-shell section-y">
-        <h2 className="text-h1 text-balance">{t("title")}</h2>
+    <section data-v2-band="jury-rules" className="bg-white text-navy-900">
+      <div className="v2-shell section-y">
+        <V2Kicker name="howJudging" />
+        <h2 className="max-w-[21ch] text-h1 text-balance uppercase">{t("title")}</h2>
 
         {/* Numbered because it is genuinely a sequence: score, then compare
             against the threshold, then hand the ranking to the public. */}
-        <ol className="mt-10 grid gap-x-14 gap-y-9 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
+        <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
           {facts.map((fact, i) => (
-            <li key={fact}>
-              <p
+            <li key={fact} className="min-h-48 bg-mist p-6 lg:min-h-72 lg:p-8">
+              <div className="flex items-start justify-between gap-3"><p
                 aria-hidden
-                className="font-data text-data-md leading-none tabular-nums text-blue-700"
+                className="font-display text-h3 leading-none tabular-nums text-blue-700"
               >
                 {String(i + 1).padStart(2, "0")}
-              </p>
-              <h3 className="mt-4 text-h4 text-balance">{t(`${fact}Title`)}</h3>
+              </p>{i === 0 && <span aria-hidden className="grid grid-cols-2 gap-1">
+                <span className="size-2 bg-blue-700" /><span className="size-2 bg-blue-700/40" />
+                <span className="size-2 bg-blue-700/20" /><span className="size-2 bg-blue-700/60" />
+              </span>}</div>
+              <h3 className="mt-6 text-h4 text-balance uppercase">{t(`${fact}Title`)}</h3>
               <p className="mt-2 max-w-[38ch] text-body-sm text-navy-600">
                 {t(`${fact}Body`)}
               </p>

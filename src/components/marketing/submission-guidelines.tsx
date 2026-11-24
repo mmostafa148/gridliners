@@ -1,5 +1,6 @@
 import { Film, FileText, Images, Square } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { V2Kicker } from "@/components/marketing/v2-kicker";
 
 /**
  * What to have ready, and why bother.
@@ -50,15 +51,17 @@ export async function SubmissionGuidelines() {
   const t = await getTranslations("enter.prepare");
 
   return (
-    <section className="bg-navy-950 text-cream-100">
-      <div className="page-shell section-y">
-        <h2 className="text-h1 text-cream-100">{t("title")}</h2>
-        <p className="mt-5 max-w-2xl text-body-md text-cream-200/75">
+    <>
+    <section data-v2-band="entry-ready" className="bg-white text-navy-900">
+      <div className="v2-shell section-y">
+        <V2Kicker name="beforeEntry" />
+        <h2 className="text-h1 uppercase">{t("title")}</h2>
+        <p className="mt-5 max-w-2xl text-body-md text-navy-600">
           {t("description")}
         </p>
 
         <ul className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
-          {PREPARE.map(({ key, Icon }) => (
+          {PREPARE.map(({ key, Icon }, index) => (
             <li key={key}>
               {/* The mark sits on a square of its own ground, one shade off the
                   section. It gives four small glyphs on a large dark field
@@ -66,30 +69,35 @@ export async function SubmissionGuidelines() {
                   doing badly. */}
               <span
                 aria-hidden
-                className="flex size-12 items-center justify-center bg-cream-100/8"
+                className="flex h-20 w-28 items-center justify-center text-white lg:h-28 lg:w-40"
+                style={{ backgroundColor: ["var(--color-blue-700)", "#b84a00", "#950298", "var(--color-navy-900)"][index] }}
               >
-                <Icon className="size-5 text-cream-100" strokeWidth={1.5} />
+                <Icon className="size-7 text-cream-100" strokeWidth={1.5} />
               </span>
-              <h3 className="mt-5 min-h-[1.4em] text-h4 text-cream-50">
+              <h3 className="mt-5 min-h-[1.4em] text-h4 uppercase">
                 {t(`${key}.title`)}
               </h3>
-              <p className="mt-3 max-w-[34ch] text-body-sm text-cream-200/75">
+              <p className="mt-3 max-w-[34ch] text-body-sm text-navy-600">
                 {t(`${key}.body`)}
               </p>
             </li>
           ))}
         </ul>
+      </div>
+    </section>
 
         {/* Anchored for the Awards menu's "Benefits" item - the sitemap names
             it as its own branch, and this is where that content lives. */}
-        <div id="benefits" className="scroll-mt-[calc(var(--chrome-h)+2rem)] mt-16 border-t border-cream-200/20 pt-12 lg:mt-20">
-          <h3 className="text-h2 text-cream-50">{t("benefitsTitle")}</h3>
+    <section data-v2-band="entry-benefits" id="benefits" className="scroll-mt-[calc(var(--chrome-h)+2rem)] bg-navy-900 text-white">
+        <div className="v2-shell section-y">
+          <V2Kicker name="benefits" />
+          <h2 className="text-h1 uppercase">{t("benefitsTitle")}</h2>
           {/* Four across at `lg`, not two. In two columns these four claims
               stopped at the halfway line and left the other half of a
               full-width section empty under them. */}
-          <ul className="mt-10 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {BENEFITS.map((key) => (
-              <li key={key}>
+              <li key={key} className="min-h-44 bg-white p-6 text-navy-900 lg:min-h-72 lg:p-9">
                 {/* The identity's square rather than a second icon set: these
                     are claims, not things you go and find, and four more
                     glyphs directly under four glyphs would read as one list of
@@ -97,24 +105,24 @@ export async function SubmissionGuidelines() {
                     starts on the column's own edge. */}
                 <span
                   aria-hidden
-                  className="block h-1 w-8 bg-blue-500"
+                  className="block size-2 bg-campaign-lime"
                 />
                 {/* A two-line floor, so four claims put their prose on the
                     same baseline whether the title wraps or not. "Scores with
                     criteria attached" wraps at this measure and the other
                     three do not, which dropped its body a line below its
                     neighbours. */}
-                <h4 className="mt-5 min-h-[2.8em] text-h4 text-cream-50">
+                <h3 className="mt-5 text-h4 uppercase">
                   {t(`${key}.title`)}
-                </h4>
-                <p className="mt-3 max-w-[34ch] text-body-sm text-cream-200/75">
+                </h3>
+                <p className="mt-3 max-w-[34ch] text-body-sm text-navy-600">
                   {t(`${key}.body`)}
                 </p>
               </li>
             ))}
           </ul>
         </div>
-      </div>
     </section>
+    </>
   );
 }

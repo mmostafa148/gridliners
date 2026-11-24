@@ -1,4 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { V2Kicker } from "@/components/marketing/v2-kicker";
+import { jurorPortrait } from "@/lib/website-v2-jury";
 import Image from "next/image";
 
 import { CardTrack } from "@/components/marketing/card-track";
@@ -39,6 +41,7 @@ export async function JuryHighlights({
 }) {
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations("home.juryHighlights");
+  const tCommon = await getTranslations("common");
 
   if (!jurors.length) return null;
 
@@ -48,15 +51,16 @@ export async function JuryHighlights({
     // One provider for the section rather than one per chip: they share a
     // delay and only one tooltip is ever open.
     <TooltipProvider delayDuration={120}>
-      <section className="bg-navy-950 text-cream-100">
-        <div className="page-shell section-y">
+      <section data-v2-band="home-jury" className="bg-navy-900 text-cream-100">
+        <div className="v2-shell section-y">
           <CardTrack
             tone="dark"
             prevLabel={t("prev")}
             nextLabel={t("next")}
             heading={
               <div className="max-w-2xl">
-                <h2 className="text-h1 text-cream-100">{t("title")}</h2>
+                <V2Kicker name="jury" />
+                <h2 className="text-h1 uppercase text-cream-100">{t("title")}</h2>
                 <p className="mt-4 text-body-md text-cream-200/75">{t("description")}</p>
               </div>
             }
@@ -82,12 +86,17 @@ export async function JuryHighlights({
               >
                 <div className="relative aspect-[4/5] overflow-hidden bg-navy-900">
                   <Image
-                    src={juror.photoUrl}
+                    src={jurorPortrait(juror)}
                     alt={juror.name[locale]}
                     fill
                     sizes="(max-width: 640px) 78vw, (max-width: 1280px) 45vw, 24vw"
                     className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]"
                   />
+                  <Link href={{ pathname: "/jury-panel", hash: juror.id }}
+                    aria-label={`${tCommon("viewDetails")}: ${juror.name[locale]}`}
+                    className="v2-jury-hover absolute bottom-0 start-0 grid min-h-12 min-w-[55%] place-items-center bg-campaign-teal p-4 font-display text-coord uppercase text-navy-900 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2">
+                    {tCommon("viewDetails")} →
+                  </Link>
                 </div>
 
                 {/* The rule takes the hover, not the picture. */}
@@ -97,7 +106,7 @@ export async function JuryHighlights({
                 />
 
                 <div className="pt-5">
-                  <h3 className="text-h4 text-cream-50">{juror.name[locale]}</h3>
+                  <h3 className="text-h4 uppercase text-cream-50">{juror.name[locale]}</h3>
                   <p className="mt-1.5 text-body-sm text-cream-200/70">{juror.title[locale]}</p>
                 </div>
 

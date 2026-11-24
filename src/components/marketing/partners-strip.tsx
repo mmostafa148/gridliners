@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { V2Kicker } from "@/components/marketing/v2-kicker";
 
 import { PartnerMark } from "@/components/brand/drawn-marks";
 import type { Partner, PartnerTier } from "@/lib/api/types";
@@ -122,28 +123,40 @@ export async function PartnersStrip({ partners }: { partners: Partner[] }) {
   if (!partners.length) return null;
 
   const ordered = TIER_ORDER.flatMap((tier) => partners.filter((p) => p.tier === tier));
+  const principal = ordered.filter((partner) => partner.tier === "principal");
+  const otherPartners = ordered.filter((partner) => partner.tier !== "principal");
+  return (
+    <section data-v2-band="home-partners" className="bg-white text-navy-900">
+      <div className="v2-shell section-y">
+        <div className="max-w-2xl">
+          <V2Kicker name="partners" />
+          <h2 className="text-h1 uppercase">{t("title")}</h2>
+          <p className="mt-4 text-body-md text-navy-600">{t("description")}</p>
+        </div>
+        <div className="mt-12 grid gap-10 lg:mt-16 lg:gap-14">
+          {principal.length > 0 && <LogoGrid title={t("principal")} partners={principal} />}
+          {otherPartners.length > 0 && <LogoGrid title={t("partner")} partners={otherPartners} />}
+        </div>
+      </div>
+    </section>
+  );
+}
 
+function LogoGrid({ title, partners }: { title: string; partners: Partner[] }) {
   // How many cells each layout leaves empty in its last row. One filler per
   // missing cell, each visible only in the layouts that are actually short.
   const gaps = {
-    base: (COLS.base - (ordered.length % COLS.base)) % COLS.base,
-    sm: (COLS.sm - (ordered.length % COLS.sm)) % COLS.sm,
-    lg: (COLS.lg - (ordered.length % COLS.lg)) % COLS.lg,
+    base: (COLS.base - (partners.length % COLS.base)) % COLS.base,
+    sm: (COLS.sm - (partners.length % COLS.sm)) % COLS.sm,
+    lg: (COLS.lg - (partners.length % COLS.lg)) % COLS.lg,
   };
   const fillers = Math.max(gaps.base, gaps.sm, gaps.lg);
 
   return (
-    <section className="bg-white text-navy-900">
-      <div className="page-shell section-y">
-        <div className="max-w-2xl">
-          <h2 className="text-h1">{t("title")}</h2>
-          <p className="mt-4 text-body-md text-navy-600">{t("description")}</p>
-        </div>
-
-        {/* gap-px over a tinted ground: the gaps are the rules. No border, so
-            the grid has separators and no frame. */}
-        <div className="mt-14 grid grid-cols-2 gap-px bg-navy-900/[0.08] sm:grid-cols-3 lg:grid-cols-5">
-          {ordered.map((partner) => (
+      <div>
+        <h3 className="mb-4 font-display text-coord uppercase text-navy-700">{title}</h3>
+        <div className="grid grid-cols-2 gap-px bg-navy-900/[0.08] sm:grid-cols-3 lg:grid-cols-5">
+          {partners.map((partner) => (
             <a
               key={partner.id}
               href={partner.url}
@@ -175,6 +188,5 @@ export async function PartnersStrip({ partners }: { partners: Partner[] }) {
           ))}
         </div>
       </div>
-    </section>
   );
 }

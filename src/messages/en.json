@@ -1,4 +1,44 @@
 {
+  "v2": {
+    "section": {
+      "lastEdition": "Last edition",
+      "awards": "Awards",
+      "involved": "Get involved",
+      "jury": "Jury",
+      "journal": "Journal",
+      "voices": "In their words",
+      "partners": "Backed by",
+      "faq": "FAQ",
+      "programme": "The programme",
+      "purpose": "Purpose",
+      "team": "The team",
+      "entryRules": "Entry rules",
+      "cycle": "The cycle",
+      "fees": "Fees",
+      "discounts": "Discounts & fees",
+      "beforeEntry": "Before you start",
+      "benefits": "Why Gridliners",
+      "howJudging": "How judging works",
+      "panel": "The panel",
+      "process": "Process",
+      "latest": "Latest",
+      "blogs": "Our blogs",
+      "newsletter": "Newsletter"
+    },
+    "editionLabel": "{year} Awards",
+    "closingTitle": "Put your work in front of the region",
+    "closingBody": "One cycle a year, judged inside your own tier and ranked by the people who turn up to vote.",
+    "categoriesTitle": "Seven categories",
+    "categoriesLead": "Every entry belongs to one category. That choice sets the criteria you are scored against and the jury that scores you.",
+    "categoriesLink": "Categories & fees",
+    "journalLatest": "Latest from the journal",
+    "ceremony": "The ceremony",
+    "otherYears": "Other years",
+    "viewEdition": "View edition",
+    "ceremonyPhotos": "View ceremony photographs",
+    "specialAwards": "Outside the count",
+    "everyMedal": "Every medal of {year}"
+  },
   "common": {
     "siteName": "Gridliners Awards",
     "siteShortName": "Gridliners",
@@ -185,6 +225,7 @@
     "minutes": "Minutes",
     "seconds": "Seconds",
     "ended": "Closed",
+    "currentStatus": "Current phase",
     "endsIn": "Ends in",
     "opensIn": "Opens in",
     "windowElapsed": "Share of the current window already elapsed"
@@ -465,7 +506,8 @@
       "submissionsClose": "Entries close in",
       "judgingOpens": "Judging opens in",
       "votingOpens": "Voting opens in",
-      "votingCloses": "Voting closes in"
+      "votingCloses": "Voting closes in",
+      "votingOpen": "Public voting is open"
     },
     "quick": {
       "title": "Three ways in",
@@ -562,7 +604,7 @@
       "lead": "One entry, one category, judged inside your own tier. Here is what it costs, what you need to have ready, and when each stage happens."
     },
     "eligibility": {
-      "title": "Which tier are you?",
+      "title": "Tiers and fees",
       "description": "You declare a tier when you enter and it is verified before judging opens. Entries are only ever ranked against others in the same tier.",
       "proofsLabel": "What you provide",
       "priceLabel": "Entry from",
@@ -576,10 +618,10 @@
       "closedNote": "Submissions for this cycle have closed. These are the windows it ran on.",
       "addOnsTitle": "Additional sub-categories",
       "addOnsBody": "The price above covers one sub-category. The same project can be entered in more sub-categories under the same parent category, each with its own fee.",
-      "addOnsRange": "Fees run from {min} to {max} per sub-category."
+      "addOnsRange": "{min} to {max} each"
     },
     "fees": {
-      "title": "Discounts, and what is not refundable",
+      "title": "Discounts and fees",
       "loyaltyTitle": "Loyalty",
       "loyaltyBody": "The more you enter in one cycle, the less each entry costs. The discount is worked out at checkout and counts entries that reached Submitted.",
       "promoTitle": "Promo codes",
@@ -768,7 +810,7 @@
       "lead": "Every entry is scored by the jurors assigned to its category, against criteria published before the cycle opens."
     },
     "judging": {
-      "title": "How judging works",
+      "title": "Four rules, set before the cycle",
       "scaleTitle": "Scored 0 to 100",
       "scaleBody": "Each assigned juror scores an entry from 0 to 100 against every criterion in its parent category.",
       "criteriaTitle": "Against published criteria",
@@ -842,6 +884,11 @@
     "voting": {
       "eyebrow": "Voting is open",
       "title": "The public decides the order",
+      "juryTitle": "The jury decides who is listed",
+      "juryBody": "Only projects that clear their tier’s jury threshold reach the shortlist.",
+      "medalsTitle": "The public decides the medals",
+      "medalsBody": "Votes decide gold, silver and bronze inside each group. The jury score is used only to break a tie.",
+      "voteTitle": "One vote per project, per email",
       "body": "The jury decided who is here. Which project takes gold, silver and bronze inside each group is decided by public vote.",
       "how": "Open a project to vote for it. One vote per project per email address, confirmed by a code we send you.",
       "juryLink": "Meet the full panel"
@@ -901,6 +948,7 @@
       "silver": "Silver",
       "bronze": "Bronze"
     },
+    "medalWinner": "{medal} winner",
     "tierEmpty": {
       "title": "No medals in this tier",
       "description": "No group in this tier awarded a medal this edition."
@@ -943,10 +991,10 @@
   },
   "news": {
     "title": "News & Insights",
-    "eyebrow": "Media centre",
+    "eyebrow": "Journal",
     "lead": "What the programme is doing, what the jury is thinking, and what the winners actually did.",
     "latest": "Latest news",
-    "archiveTitle": "Our blogs",
+    "archiveTitle": "Every post, by topic",
     "readMore": "Read the story",
     "filterCategory": "Category",
     "all": "All",
@@ -954,7 +1002,8 @@
     "resultsOne": "1 post",
     "empty": "Nothing matches that combination yet.",
     "emptyAction": "Clear the filters",
-    "interviewsTitle": "Winner interviews",
+    "interviewsLabel": "Winner interviews",
+    "interviewsTitle": "In their own words",
     "watch": "Watch the interview",
     "pagination": "Pagination",
     "previous": "Previous",

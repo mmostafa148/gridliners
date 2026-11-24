@@ -5,7 +5,7 @@ import { ClosingCta } from "@/components/marketing/closing-cta";
 import { JudgingFrame } from "@/components/marketing/judging-frame";
 import { ScoreSheets } from "@/components/marketing/score-sheets";
 import { JurorPanel } from "@/components/marketing/juror-panel";
-import { PageHeader } from "@/components/marketing/page-header";
+import { DesignHero } from "@/components/marketing/design-hero";
 import { SelectionProcess } from "@/components/marketing/selection-process";
 import { TierSeparation } from "@/components/marketing/tier-separation";
 import { api } from "@/lib/api";
@@ -70,7 +70,7 @@ export default async function JuryPanelPage({
 
   return (
     <>
-      <PageHeader eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
+      <DesignHero name="jury" eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
 
       {/* Mapped section 1 continues here: the header opens the page and this
           carries the intro it introduces. */}
@@ -99,11 +99,12 @@ export default async function JuryPanelPage({
           verification. Without it the band could end in a button back to the
           top of the page the reader is already on. */}
       <ClosingCta
+        designImage="exhibition"
         cycle={cycle}
         title={tClosing("title")}
         body={tClosing("body")}
         countdown={false}
-        groundAbove="bg-navy-950"
+        groundAbove="bg-navy-900"
         selfHref="/jury-panel"
       />
     </>

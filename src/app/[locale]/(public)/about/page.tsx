@@ -6,9 +6,10 @@ import { CeremonyGallery } from "@/components/marketing/ceremony-gallery";
 import { ClosingCta } from "@/components/marketing/closing-cta";
 import { FaqAccordion } from "@/components/marketing/faq-accordion";
 import { MissionVision } from "@/components/marketing/mission-vision";
-import { PageHeader } from "@/components/marketing/page-header";
+import { DesignHero } from "@/components/marketing/design-hero";
 import { TeamGrid } from "@/components/marketing/team-grid";
 import { api } from "@/lib/api";
+import { ceremonyHeld } from "@/lib/cycle-phase";
 
 /**
  * About.
@@ -65,9 +66,9 @@ export default async function AboutPage({
 
   return (
     <>
-      <PageHeader eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
+      <DesignHero name="about" eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
 
-      <AboutStory />
+      <AboutStory cycle={cycle} />
 
       <MissionVision />
 
@@ -81,7 +82,7 @@ export default async function AboutPage({
 
       <TeamGrid members={team} />
 
-      <CeremonyGallery editions={ceremonies} />
+      <CeremonyGallery editions={ceremonies} activeYear={cycle.year} held={ceremonyHeld(cycle)} />
 
       <FaqAccordion items={faqs} />
 
@@ -93,12 +94,13 @@ export default async function AboutPage({
           one it shares with two other closing bands, so the wall ends on a
           statement instead of a coloured rectangle with type in a corner. */}
       <ClosingCta
+        designImage="poster"
         cycle={cycle}
         title={tClosing("title")}
         body={tClosing("body")}
         countdown={false}
         culmination
-        groundAbove="bg-mist"
+        groundAbove={faqs.length ? "bg-navy-900" : "bg-white"}
         secondary={{ href: "/contact", label: tClosing("contact") }}
       />
     </>

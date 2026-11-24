@@ -5,7 +5,7 @@ import { CategoryGroups } from "@/components/marketing/category-groups";
 import { CategoryIndex } from "@/components/marketing/category-index";
 import { ClosingCta } from "@/components/marketing/closing-cta";
 import { HonoraryAwards } from "@/components/marketing/honorary-awards";
-import { PageHeader } from "@/components/marketing/page-header";
+import { DesignHero } from "@/components/marketing/design-hero";
 import { api } from "@/lib/api";
 
 /**
@@ -65,17 +65,10 @@ export default async function CategoriesPage({
     ]);
 
   const orderedParents = [...parents].sort((a, b) => a.order - b.order);
-  const categoryGroupCount = orderedParents.filter((parent) =>
-    subCategories.some((subCategory) => subCategory.parentId === parent.id),
-  ).length;
-  const categoryGroupsGround =
-    categoryGroupCount > 0 && categoryGroupCount % 2 === 0
-      ? "bg-mist"
-      : "bg-white";
 
   return (
     <>
-      <PageHeader eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
+      <DesignHero name="categories" eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
 
       {/* The four composition rules and the code key, together: the last rule
           is "additions must share your parent", and the key is how a reader
@@ -94,12 +87,13 @@ export default async function CategoriesPage({
           only three of the seven phases, and this page's reader has just
           decided where they belong and needs the windows and prices next. */}
       <ClosingCta
+        designImage="poster"
         cycle={cycle}
         title={tClosing("title")}
         body={tClosing("body")}
         countdown={false}
         groundAbove={
-          honoraryOptions.length ? "bg-navy-950" : categoryGroupsGround
+          honoraryOptions.length ? "bg-navy-900" : "bg-white"
         }
         secondary={{ href: "/how-to-enter", label: tCta("howToEnter") }}
       />

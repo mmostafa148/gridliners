@@ -4,6 +4,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ClosingCta } from "@/components/marketing/closing-cta";
 import { CycleHero } from "@/components/marketing/cycle-hero";
 import { FeaturedWinner } from "@/components/marketing/featured-winner";
+import { FaqAccordion } from "@/components/marketing/faq-accordion";
+import { HomeCategories } from "@/components/marketing/home-categories";
 import { JuryHighlights } from "@/components/marketing/jury-highlights";
 import { NewsInsights } from "@/components/marketing/news-insights";
 import { BecomePartner } from "@/components/marketing/become-partner";
@@ -157,12 +159,13 @@ export default async function HomePage({
 
   // The winners page has carried the maker's name under every title since 2023,
   // so the section needs participants, not just entries.
-  const [news, partners, testimonials] = await Promise.all([
+  const [news, partners, testimonials, faqs] = await Promise.all([
     // No limit here: the section splits the list into two columns and
     // decides how many of each it shows.
     api.content.news(),
     api.content.partners(),
     api.content.testimonials(),
+    api.content.faqs(),
   ]);
 
   // The fourth sheet: the cycle's first published honorary designation.
@@ -207,20 +210,24 @@ export default async function HomePage({
         />
       ) : null}
 
-      <QuickNavigate />
+      <HomeCategories parents={parentCategories} />
 
-      <NewsInsights items={news} />
+      <QuickNavigate />
 
       {/* The whole cohort: the track shows four at a time and carries the
           rest, where the grid it replaced could only ever hold a row. */}
       <JuryHighlights jurors={jurors} parentCategories={parentCategories} />
+
+      <NewsInsights items={news} />
+
+      <Testimonials items={testimonials} />
 
       <PartnersStrip partners={partners} />
 
       {/* The ask, straight after the people who already said yes. */}
       <BecomePartner />
 
-      <Testimonials items={testimonials} />
+      <FaqAccordion items={faqs} />
 
       {/* The last word before the footer. The action is the cycle's, from the
           same phasePresentation the header rail and the phone menu read, so
@@ -228,11 +235,12 @@ export default async function HomePage({
           No countdown: the hero's readout counted this same deadline down at
           the top of the page, and saying it twice makes neither one urgent. */}
       <ClosingCta
+        designImage="poster"
         cycle={cycle}
         title={tClosing("title")}
         body={tClosing("body")}
         countdown={false}
-        groundAbove={testimonials.length ? "bg-navy-950" : "bg-mist"}
+        groundAbove={faqs.length ? "bg-navy-900" : "bg-white"}
       />
     </>
   );

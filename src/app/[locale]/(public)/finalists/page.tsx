@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { ClosingCta } from "@/components/marketing/closing-cta";
 import { FinalistsYear } from "@/components/marketing/finalists-year";
-import { PageHeader } from "@/components/marketing/page-header";
+import { DesignHero } from "@/components/marketing/design-hero";
 import { EmptyState } from "@/components/shared/status-patterns";
 import { api } from "@/lib/api";
 import { currentFinalistYear, yearShortlist } from "@/lib/finalists";
@@ -76,7 +76,7 @@ export default async function FinalistsPage({
 
   return (
     <>
-      <PageHeader title={t("title")} lead={t("lead")} />
+      <DesignHero name="finalists" title={t("title")} lead={t("lead")} />
 
       <section className="bg-white text-navy-900">
         <div className="page-shell section-y">

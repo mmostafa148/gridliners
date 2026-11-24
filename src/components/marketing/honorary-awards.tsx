@@ -85,11 +85,11 @@ export async function HonoraryAwards({
   const ordered = [...options].sort((a, b) => a.order - b.order);
 
   return (
-    <section className="relative overflow-hidden bg-navy-950 text-cream-100">
-      <div className="page-shell section-y relative">
+    <section data-v2-band="category-honorary" id="honorary" className="relative scroll-mt-28 overflow-hidden bg-navy-900 text-cream-100">
+      <div className="v2-shell section-y relative">
         <div className="grid gap-x-16 gap-y-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <h2 className="text-h1 text-balance text-cream-50">
+            <h2 className="text-h1 text-balance uppercase text-white">
               {t("title")}
             </h2>
             {/* Stated once for the whole block. Repeated on seven rows it would
@@ -129,11 +129,11 @@ export async function HonoraryAwards({
 
             Seven across only at `xl`, where each item still has room for a name
             like Sustainability & Innovation; four, three and two below that. */}
-        <ul className="mt-14 grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:mt-16 lg:grid-cols-4 xl:grid-cols-7">
+        <ul className="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4">
           {ordered.map((option) => {
             const Mark = HONORARY_MARK[option.id] ?? Frame;
             return (
-              <li key={option.id}>
+              <li key={option.id} className="min-h-32 bg-white p-5 text-navy-900 sm:min-h-40 sm:p-7 [&_p]:text-navy-900">
                 <Mark
                   aria-hidden
                   className="size-7 text-blue-400"

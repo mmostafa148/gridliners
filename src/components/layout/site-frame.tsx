@@ -94,6 +94,7 @@ export async function SiteFrame({ children }: { children: React.ReactNode }) {
       <AnnouncementBar />
       <PublicHeader
         action={{ href: primary.href, label: tCta(primary.labelKey) }}
+        announcementHeight={announceH}
         identity={identity}
       />
       <SiteMotion />

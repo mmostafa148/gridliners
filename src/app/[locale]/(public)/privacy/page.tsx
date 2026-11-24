@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { LegalDocument } from "@/components/marketing/legal-document";
-import { PageHeader } from "@/components/marketing/page-header";
+import { InteriorHero } from "@/components/marketing/interior-hero";
 import type { Locale } from "@/i18n/routing";
 import { PRIVACY } from "@/lib/fixtures/legal";
 
@@ -27,7 +27,8 @@ export default async function PrivacyPage({
 
   return (
     <>
-      <PageHeader
+      <InteriorHero
+        layout="legal"
         eyebrow={t("privacy.eyebrow")}
         title={t("privacy.title")}
         lead={t("privacy.lead")}

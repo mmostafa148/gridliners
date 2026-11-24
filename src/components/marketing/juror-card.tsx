@@ -11,6 +11,8 @@ import type { Locale } from "@/i18n/routing";
 import type { Juror } from "@/lib/api/types";
 import { languageName } from "@/lib/display-names";
 import { cn } from "@/lib/utils";
+import { CompositionPixels } from "@/components/brand/composition-pixels";
+import { jurorPixels, jurorPortrait } from "@/lib/website-v2-jury";
 
 /**
  * A juror, published as a scope.
@@ -75,24 +77,28 @@ export function JurorCard({
 
   return (
     <article
+      id={juror.id}
       className={cn(
         // A rule over every card, so the row reads as a grid of units rather
         // than six pictures that happen to sit side by side.
-        "flex flex-col border-t border-navy-900/20 pt-5",
+        "flex scroll-mt-28 flex-col border-t border-navy-900/20 pt-5",
         className,
       )}
     >
-      <div className="relative aspect-[4/5] overflow-hidden bg-navy-900">
+      <div className="v2-juror-image relative aspect-[4/5] overflow-hidden bg-navy-900">
         <Image
-          src={juror.photoUrl}
+          src={jurorPortrait(juror)}
           alt={name}
           fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          sizes="(max-width: 640px) 90vw, (max-width: 1024px) 44vw, 15vw"
           className="object-cover object-top"
         />
+        <CompositionPixels layers={jurorPixels(juror)} referenceWidth={288} referenceHeight={384}
+          className="pointer-events-none absolute inset-0" />
 
       </div>
 
+      <div className="v2-juror-copy">
       <h3 className="mt-5 text-h4">{name}</h3>
       <p className="mt-1 text-body-sm text-navy-600">{juror.title[locale]}</p>
       <p className="font-display text-coord uppercase text-navy-900">
@@ -167,6 +173,7 @@ export function JurorCard({
             })}
           </ul>
         ) : null}
+      </div>
       </div>
     </article>
   );

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { LegalDocument } from "@/components/marketing/legal-document";
-import { PageHeader } from "@/components/marketing/page-header";
+import { InteriorHero } from "@/components/marketing/interior-hero";
 import type { Locale } from "@/i18n/routing";
 import { TERMS } from "@/lib/fixtures/legal";
 
@@ -27,7 +27,8 @@ export default async function TermsPage({
 
   return (
     <>
-      <PageHeader
+      <InteriorHero
+        layout="legal"
         eyebrow={t("terms.eyebrow")}
         title={t("terms.title")}
         lead={t("terms.lead")}

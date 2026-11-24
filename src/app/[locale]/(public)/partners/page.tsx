@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { PageHeader } from "@/components/marketing/page-header";
+import { InteriorHero } from "@/components/marketing/interior-hero";
 import { PartnerWall } from "@/components/marketing/partner-wall";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -65,7 +65,7 @@ export default async function PartnersPage({
 
   return (
     <>
-      <PageHeader eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
+      <InteriorHero image={{ src: "/media/community-panel.jpg", position: "center 45%" }} eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
 
       <section aria-labelledby="wall-title" className="bg-mist text-navy-900">
         <div className="page-shell section-y">

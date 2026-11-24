@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { EnquiryForm } from "@/components/marketing/enquiry-form";
-import { PageHeader } from "@/components/marketing/page-header";
+import { InteriorHero } from "@/components/marketing/interior-hero";
 import type { Locale } from "@/i18n/routing";
 
 /**
@@ -42,7 +42,7 @@ export default async function PartnerPage({
 
   return (
     <>
-      <PageHeader eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
+      <InteriorHero layout="utility" image={{ src: "/media/v2/cta-exhibition.webp", position: "center 41%" }} eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
 
       <section aria-labelledby="benefits-title" className="bg-mist text-navy-900">
         <div className="page-shell section-y">

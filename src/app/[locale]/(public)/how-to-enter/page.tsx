@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { ClosingCta } from "@/components/marketing/closing-cta";
 import { CycleRoute } from "@/components/marketing/cycle-route";
-import { PageHeader } from "@/components/marketing/page-header";
+import { DesignHero } from "@/components/marketing/design-hero";
 import { EntryCost } from "@/components/marketing/entry-cost";
 import { SubmissionGuidelines } from "@/components/marketing/submission-guidelines";
 import { api } from "@/lib/api";
@@ -67,7 +67,7 @@ export default async function HowToEnterPage({
 
   return (
     <>
-      <PageHeader eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
+      <DesignHero name="enter" eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
 
       {/* Relocated from Home, finally landed. One section, not two: it already
           merges the six phase cards and the dated timeline, because four of the
@@ -92,11 +92,13 @@ export default async function HowToEnterPage({
       <SubmissionGuidelines />
 
       <ClosingCta
+        designImage="poster"
         cycle={cycle}
         title={tClosing("title")}
         body={tClosing("body")}
-        groundAbove="bg-navy-950"
+        groundAbove="bg-navy-900"
         selfHref="/how-to-enter"
+        countdown={false}
       />
     </>
   );

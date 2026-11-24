@@ -51,7 +51,7 @@ import { cn } from "@/lib/utils";
  * `w-auto` because the intrinsic width attribute would otherwise stretch it
  * against the new height.
  */
-const LOGO_SIZE = "h-5 w-auto sm:h-8";
+const LOGO_SIZE = "h-5 w-auto max-[24rem]:h-auto max-[24rem]:w-32 sm:h-8";
 
 /**
  * The ghost controls that sit on the navy rail — language, account.
@@ -67,6 +67,8 @@ const RAIL_CONTROL = cn(
   "text-cream-100/80 hover:bg-cream-100/10 hover:text-cream-50",
   "aria-expanded:bg-cream-100/15 aria-expanded:text-cream-50",
 );
+const RAIL_LANGUAGE = cn(RAIL_CONTROL, "max-[24rem]:gap-1.5 max-[24rem]:px-2");
+const RAIL_ACCOUNT = cn(RAIL_CONTROL, "max-[24rem]:size-11 max-[24rem]:px-0");
 
 /**
  * The Awards hub, as the Sitemap draws it.
@@ -143,11 +145,13 @@ const NAV_ITEMS: readonly (NavLink | NavGroup)[] = [
 
 export function PublicHeader({
   action,
+  announcementHeight,
   identity,
 }: {
   /** Whatever the cycle is currently asking for. Shown in the rail from sm up,
    *  and at the foot of the phone menu, where it is the menu's only button. */
   action?: { href: string; label: string };
+  announcementHeight: string;
   /** The signed-in participant, or null. Resolved by the frame on the server. */
   identity?: AccountIdentity | null;
 }) {
@@ -204,23 +208,24 @@ export function PublicHeader({
         // onto every inner page, where it read as a nav bar stranded across
         // the middle of the screen. Inner pages clear it in `PageHeader`.
         isHome
-          ? "md:top-[calc(100dvh-4.5rem)] md:border-b-0 md:border-t"
+          ? "md:top-[calc(100dvh-4.5rem)] md:border-b-0 md:border-t md:motion-reduce:top-[var(--announce-h,0rem)] md:motion-reduce:border-b md:motion-reduce:border-t-0"
           : "md:top-[var(--announce-h,2.5rem)]",
       )}
     >
-      <div className="page-shell flex h-[4.5rem] items-center gap-6">
+      <div className="page-shell flex h-[4.5rem] items-center gap-6 max-[24rem]:gap-2">
         <Link
           href="/"
           data-rail-logo
-          className="shrink-0"
+          className="shrink-0 max-[24rem]:min-w-0 max-[24rem]:shrink"
           aria-label="Gridliners Awards"
         >
           <Logo
             variant="horizontal"
             tone="reversed"
             height={32}
-            className={LOGO_SIZE}
+            className={cn(LOGO_SIZE, "v2-rail-lockup")}
           />
+          <Logo variant="icon" tone="reversed" height={32} className="v2-rail-mark hidden" />
         </Link>
 
         <nav
@@ -321,12 +326,12 @@ export function PublicHeader({
         </nav>
 
         <div className="ms-auto flex shrink-0 items-center gap-1">
-          <LanguageSwitcher className={RAIL_CONTROL} />
+          <LanguageSwitcher className={RAIL_LANGUAGE} />
           {/* On a phone too. It was hidden below sm, which left the account
               reachable only from inside the menu — two taps to a control that
               is one everywhere else, and the one control a returning entrant
               comes to the site for. */}
-          <AccountMenu className={RAIL_CONTROL} identity={identity} />
+          <AccountMenu className={RAIL_ACCOUNT} identity={identity} />
           {/* Below sm the rail has no room for it beside the logo, the
               language and the two icons — it is the first thing in the menu
               instead, which is also the only place on a phone it was ever
@@ -336,7 +341,7 @@ export function PublicHeader({
               asChild
               variant="award"
               size="cta"
-              className="ms-1 hidden sm:inline-flex"
+              className="v2-rail-primary ms-1 hidden sm:inline-flex"
             >
               <Link href={action.href}>{action.label}</Link>
             </Button>
@@ -347,7 +352,7 @@ export function PublicHeader({
               <Button
                 variant="ghost"
                 size="icon-lg"
-                className="text-cream-100 hover:bg-cream-100/10 hover:text-cream-50 xl:hidden"
+                className="text-cream-100 hover:bg-cream-100/10 hover:text-cream-50 max-[24rem]:size-11 xl:hidden"
                 aria-label={t("openMenu")}
               >
                 <Menu strokeWidth={1.5} aria-hidden />
@@ -373,16 +378,14 @@ export function PublicHeader({
             <SheetContent
               side="top"
               showCloseButton={false}
-              // The overlay dims and blurs whatever it covers, so it starts
-              // below the bar as well; the panel underneath is opaque, so it is
-              // the bar and nothing else that this is protecting.
-              overlayClassName="top-[var(--announce-h,2.5rem)]"
-              // Position and height are written with the same variant the base
-              // uses. tailwind-merge keys a variant-scoped utility apart from a
-              // bare one, so a plain `h-dvh` does not replace the base's
-              // `data-[side=top]:h-auto` — it loses to it, and the panel comes
-              // out as tall as its contents happen to be.
-              className="max-w-none gap-0 bg-navy-900 p-0 text-cream-100 data-[side=top]:top-10 data-[side=top]:h-[calc(100dvh-2.5rem)] data-[side=top]:border-b-0"
+              // The sheet is portaled to the body and doesn't inherit the
+              // frame's --announce-h. Use the same offset as the closed rail.
+              overlayStyle={{ top: announcementHeight }}
+              style={{
+                top: announcementHeight,
+                height: `calc(100dvh - ${announcementHeight})`,
+              }}
+              className="max-w-none gap-0 bg-navy-900 p-0 text-cream-100 data-[side=top]:border-b-0"
             >
               {/* The visible name is the logo, which is artwork; the dialog
                   still needs a real one to announce itself by. */}
@@ -394,11 +397,12 @@ export function PublicHeader({
                   them back out to the rail to switch would be the one thing
                   this panel covers that they still need. Only the trigger
                   changes: the hamburger becomes the close. */}
-              <div className="page-shell flex h-[4.5rem] shrink-0 items-center justify-between border-b border-cream-100/12">
+              <div className="page-shell flex h-[4.5rem] shrink-0 items-center justify-between border-b border-cream-100/12 max-[24rem]:gap-2">
                 <Link
                   href="/"
                   onClick={() => setOpen(false)}
                   aria-label="Gridliners Awards"
+                  className="max-[24rem]:min-w-0"
                 >
                   <Logo
                     variant="horizontal"
@@ -407,18 +411,18 @@ export function PublicHeader({
                     className={LOGO_SIZE}
                   />
                 </Link>
-                <div className="flex items-center gap-1">
-                  <LanguageSwitcher className={RAIL_CONTROL} />
+                <div className="flex items-center gap-1 max-[24rem]:shrink-0">
+                  <LanguageSwitcher className={RAIL_LANGUAGE} />
                   {/* The account control keeps its place in the row too, so the
                       rail survives the panel opening whole: same logo, same
                       language, same account, and only the hamburger changed
                       into the close. Nothing in the bar moves. */}
-                  <AccountMenu className={RAIL_CONTROL} identity={identity} />
+                  <AccountMenu className={RAIL_ACCOUNT} identity={identity} />
                   <SheetClose asChild>
                     <button
                       type="button"
                       aria-label={t("closeMenu")}
-                      className="-me-2 grid size-11 place-items-center text-cream-100/80 transition-colors hover:text-cream-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                      className="-me-2 grid size-11 place-items-center text-cream-100/80 transition-colors hover:text-cream-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold max-[24rem]:me-0"
                     >
                       <X strokeWidth={1.5} aria-hidden />
                     </button>

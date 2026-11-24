@@ -32,13 +32,14 @@ import { cn } from "@/lib/utils";
  */
 export function FaqAccordion({ items }: { items: Faq[] }) {
   const t = useTranslations("about.faq");
+  const tSection = useTranslations("v2.section");
   const locale = useLocale() as Locale;
 
   if (!items.length) return null;
 
   return (
-    <section className="bg-mist text-navy-900">
-      <div className="page-shell section-y">
+    <section data-v2-band="faq" className="bg-navy-900 text-white">
+      <div className="v2-shell section-y">
         <div className="grid gap-x-16 gap-y-10 lg:grid-cols-12">
           {/* The question anchored on the start columns, the answers beside it
               — the same shape the team section uses, so the page has one way of
@@ -57,22 +58,24 @@ export function FaqAccordion({ items }: { items: Faq[] }) {
               reader keeps the section they are in while they scan. `top` clears
               the rail, which is fixed at 40px and 4.5rem tall, so anything
               under 113px would slide behind it. */}
-          <div className="lg:col-span-4 lg:sticky lg:top-32 lg:self-start">
-            <h2 className="text-h1 text-balance">{t("title")}</h2>
-            <p className="mt-6 max-w-[38ch] text-body-md text-navy-600">
+          <div className="lg:col-span-4 lg:self-start">
+            <p className="v2-index-kicker v2-section-kicker">{tSection("faq")}</p>
+            <h2 className="text-h1 text-balance uppercase">{t("title")}</h2>
+            <p className="mt-6 max-w-[38ch] text-body-md text-white/80">
               {t("description")}
             </p>
           </div>
 
           <Accordion
             type="multiple"
-            className="lg:col-span-7 lg:col-start-6"
+            defaultValue={[items[0].id]}
+            className="grid content-start gap-2 lg:col-span-7 lg:col-start-6"
           >
             {items.map((item) => (
               <AccordionItem
                 key={item.id}
                 value={item.id}
-                className="border-t border-navy-900/12 last:border-b"
+                className="bg-white text-navy-900 data-[state=open]:bg-blue-700 data-[state=open]:text-white"
               >
                 {/* No heading element here. Radix's Header renders the h3 and
                     puts the button inside it, which is the arrangement that
@@ -81,18 +84,18 @@ export function FaqAccordion({ items }: { items: Faq[] }) {
                     inside interactive content. */}
                 <AccordionTrigger
                   className={cn(
-                    "gap-8 py-6 text-h3 text-navy-800",
+                    "gap-8 rounded-none px-6 py-4 text-h4 uppercase lg:min-h-[4.4vw] lg:px-8",
                     // Open state carried by weight of colour, not only by a
                     // rotating chevron 700px away from the words. A reader
                     // scanning for the one they opened should find it without
                     // tracking to the end of the row.
-                    "hover:text-navy-900 data-[state=open]:text-navy-900",
+                    "hover:no-underline",
                   )}
                 >
                   {item.question[locale]}
                 </AccordionTrigger>
 
-                <AccordionContent className="max-w-[52ch] pb-8 text-body-md text-navy-600">
+                <AccordionContent className="max-w-[65ch] px-6 pb-6 text-body-md text-white/85">
                   {item.answer[locale]}
                 </AccordionContent>
               </AccordionItem>

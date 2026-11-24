@@ -19,6 +19,8 @@ import type {
   TierView,
 } from "@/lib/finalists-view";
 import { cn } from "@/lib/utils";
+import { categoryArtwork } from "@/lib/website-v2-categories";
+import { designProjectCover } from "@/lib/website-v2-projects";
 
 /**
  * How many finalists a parent shows before offering the rest.
@@ -28,7 +30,7 @@ import { cn } from "@/lib/utils";
  * rather than withheld, so every finalist stays in the document, crawlable and
  * findable with the browser's own search.
  */
-const VISIBLE = 6;
+const VISIBLE = 4;
 
 /**
  * The shortlist itself: three tiers, each grouped parent category then
@@ -243,7 +245,7 @@ export function ShortlistBoard({ view }: { view: ShortlistView }) {
                         }}
                         aria-pressed={active}
                         className={cn(
-                          "flex shrink-0 items-center gap-2.5 whitespace-nowrap border-b-2 py-3.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700",
+                          "v2-tier-tab flex shrink-0 items-center gap-2.5 whitespace-nowrap border-b-2 py-3.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700",
                           active
                             ? "border-navy-900 text-navy-900"
                             : "border-transparent text-navy-600 hover:text-navy-900",
@@ -255,14 +257,11 @@ export function ShortlistBoard({ view }: { view: ShortlistView }) {
                           against `text-coord`. That size difference is what
                           now separates the two axes; it used to be two grounds
                           and two kinds of box. */}
-                        <span className="text-h4">{tTier(t.tier)}</span>
-                        <span
-                          className={cn(
-                            "font-data text-caption tabular-nums",
-                            active ? "text-navy-600" : "text-navy-600",
-                          )}
-                        >
-                          {format.number(count)}
+                        <span className="v2-tier-tab-copy contents">
+                          <span className="text-h4">{tTier(t.tier)}</span>
+                          <span className="v2-tier-total font-data text-caption tabular-nums text-navy-600" aria-label={tFinalists("index.finalists", { count })}>
+                            {format.number(count)}
+                          </span>
                         </span>
                       </button>
                     </li>
@@ -694,310 +693,83 @@ function TierSection({
   );
 }
 
-/**
- * One parent category inside one tier: a rail that stays beside its groups.
- *
- * **This replaced a full-width photographic band above the groups, and the
- * reason was structural rather than cosmetic.** Four levels - tier, parent,
- * group, finalist - were each drawn as a heading with a small-caps count beside
- * it, so a reader could not tell from the treatment which level they were on;
- * the same sentence appeared three times at three scales. And the parent band
- * put a 220px photograph of a *category* between every group, fourteen times on
- * one page, which is a great deal of height spent on decoration.
- *
- * A rail beside the groups solves both. The parent is now **spatial** rather
- * than typographic: which category you are in is answered by where you are
- * looking, so it never has to be restated. The category frame comes with it at
- * a fraction of the size, doing identification instead of decoration.
- *
- * The rail is sticky, and honestly: it earns its keep on the parents that need
- * it and does nothing on the ones that do not. Visual Identity x Corporate
- * holds three groups and gives the rail **1103px of travel** - it stays beside
- * the reader for the whole parent. A one-group parent gives it 35 to 215px,
- * where there is nothing to lose track of anyway. Measured, not assumed.
- *
- * The frame depicts the **category**, never any entrant's work - there is no
- * project photography in this build and none is invented. `alt=""`, the house
- * rule for a photograph illustrating something the heading beside it names.
- */
 function ParentBand({ parent }: { parent: ParentView }) {
   const tParent = useTranslations("finalists");
   const [expanded, setExpanded] = useState(false);
 
   // Disclosure sits on the parent now that its sub-categories are one list.
   const overflow = parent.finalists.length - VISIBLE;
+  // Lead the preview with projects that have artwork. The complete group
+  // retains its original order and neither view is sorted by vote count.
+  const hasCover = (entry: FinalistView) => Boolean(entry.cover || designProjectCover(entry.slug));
+  const visible = expanded ? parent.finalists : [
+    ...parent.finalists.filter(hasCover),
+    ...parent.finalists.filter((entry) => !hasCover(entry)),
+  ].slice(0, VISIBLE);
 
   return (
-    <section
-      data-parent={parent.id}
-      className="grid gap-x-12 gap-y-6 lg:grid-cols-12"
-    >
-      <div className="lg:col-span-3 lg:sticky lg:top-32 lg:self-start">
-        {parent.image ? (
-          <div className="relative aspect-[5/4] w-28 overflow-hidden bg-navy-950 lg:w-full">
-            <Image
-              src={parent.image.src}
-              alt=""
-              fill
-              sizes="(min-width: 1024px) 22vw, 112px"
-              className="object-cover"
-            />
-          </div>
-        ) : null}
-        {/* The rail led with the two-letter code above the name; with the
-            codes retired the name simply takes the lead position, and there is
-            no second, shorter spelling of it underneath. */}
-        <h3 className="mt-4 text-h3 text-balance">{parent.name}</h3>
-        {parent.description ? (
-          <p className="mt-3 max-w-[34ch] text-body-sm text-navy-600">
-            {parent.description}
+    <section data-parent={parent.id} className="v2-finalist-group" style={{
+      "--category-tint": categoryArtwork[parent.id]?.color ?? "var(--color-blue-700)",
+    } as React.CSSProperties}>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h3 className="flex items-center gap-3 text-h3 uppercase">
+            <span aria-hidden className="size-2 bg-[var(--category-tint)]" />
+            {parent.name}
+          </h3>
+          <p className="mt-2 font-display text-coord uppercase text-navy-600">
+            {tParent("index.finalists", { count: parent.finalistCount })} ·{" "}
+            {tParent("index.slates", { count: parent.slates.length })}
           </p>
-        ) : null}
-        <p className="mt-4 font-display text-coord uppercase text-navy-600">
-          {tParent("index.finalists", { count: parent.finalistCount })} ·{" "}
-          {tParent("index.slates", { count: parent.slates.length })}
-        </p>
-      </div>
-
-      {/* Pulled out by the row's own padding, so the rules and the hover fill
-          keep the column's full width while the text inside them sits clear of
-          both edges. */}
-      <div className="lg:col-span-9 -mx-4 sm:-mx-5">
-        <ul>
-          {parent.finalists.map((finalist, i) => (
-            <li
-              key={finalist.id}
-              className={cn(
-                "border-b border-navy-900/12",
-                !expanded && i >= VISIBLE && "hidden",
-              )}
-            >
-              <FinalistRow finalist={finalist} />
-            </li>
-          ))}
-        </ul>
-
-        {overflow > 0 ? (
-          <button
-            type="button"
-            onClick={() => setExpanded((open) => !open)}
-            aria-expanded={expanded}
-            className="mt-4 ms-4 flex items-center gap-2.5 border border-navy-900/20 px-5 py-3 sm:ms-5 font-display text-coord uppercase text-navy-900 transition-colors hover:border-navy-900 hover:bg-navy-950 hover:text-cream-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-          >
-            {expanded
-              ? tParent("slate.showFewer")
-              : tParent("slate.showAll", { count: parent.finalists.length })}
-            <ChevronDown
-              aria-hidden
-              className={cn(
-                "size-4 transition-transform",
-                expanded && "rotate-180",
-              )}
-            />
+        </div>
+        {overflow > 0 && (
+          <button type="button" onClick={() => setExpanded((open) => !open)} aria-expanded={expanded}
+            aria-controls={`finalists-${parent.finalists[0]?.id}`}
+            className="flex min-h-11 items-center gap-2 font-display text-coord uppercase underline-offset-4 hover:underline">
+            {expanded ? tParent("slate.showFewer") : tParent("slate.showAll", { count: parent.finalists.length })}
+            <ChevronDown aria-hidden className={cn("size-4", expanded && "rotate-180")} />
           </button>
-        ) : null}
+        )}
       </div>
+      <ul id={`finalists-${parent.finalists[0]?.id}`} className={cn("grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3", !expanded && "v2-finalist-preview")} data-peek={!expanded && visible.length >= 4 ? "" : undefined} onScroll={(event) => {
+        const list = event.currentTarget;
+        list.toggleAttribute("data-preview-scrolled", Math.abs(list.scrollLeft) > 2);
+      }}>
+        {visible.map((finalist) => (
+          <li key={finalist.id} className="min-w-0">
+            <FinalistCard finalist={finalist} />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
-/**
- * One finalist, as an entry rather than a table row.
- *
- * It carries its **description** again. The row had been a title, a maker, a
- * country code and a number, which is a spreadsheet line - and the description
- * was sitting unused in the fixture the whole time. Entry copy is the only
- * writing on this page that belongs to the entrants, and a shortlist that
- * withholds it is a shortlist you cannot read.
- *
- * **The vote figure is the anchor and is deliberately never the order.** It is
- * the only number here that moves and the only thing a reader can change, so it
- * is set large at the end of the line, while the lines around it run in slug
- * order and the summary above says so in words.
- */
-function FinalistRow({ finalist }: { finalist: FinalistView }) {
+function FinalistCard({ finalist }: { finalist: FinalistView }) {
   const tProject = useTranslations("project");
   const tVote = useTranslations("vote");
-  const format = useFormatter();
-
   const contentDir = finalist.contentLanguage === "ar" ? "rtl" : "ltr";
+  const cover = designProjectCover(finalist.slug) ?? finalist.cover;
+
   return (
-    <Link
-      href={`/projects/${finalist.slug}`}
-      // The group this finalist competes in, stated in the markup as well as on
-      // the line. The per-sub-category blocks used to carry it structurally;
-      // once they merged, the row is the only thing that knows.
-      data-sub={finalist.subId}
-      // Horizontal padding as well as vertical, so the hover fill has room
-      // around what it is highlighting. Without it the fill began at the first
-      // letter and ended at the last digit, and a row under the cursor read as
-      // if it had been cropped to its own contents.
-      // `relative hover:z-10`: the tile now grows past the row's own bounds, and
-      // rows are siblings without a stacking context, so the next row would
-      // paint straight over the part that escapes. The row has to lift, not
-      // just the tile inside it.
-      className="group relative grid gap-x-8 gap-y-2 px-4 py-6 transition-colors hover:z-10 hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-700 sm:grid-cols-[1fr_auto] sm:px-5 sm:py-7"
-    >
-      <span className="min-w-0">
-        <span className="block text-h4 leading-snug group-hover:underline">
-          {/* Entry content is never translated (§3.8) and carries its own
-              `lang`/`dir`. `<bdi>`, inline, inside a block that keeps the page's
-              direction: putting the direction on the row - or on a block-level
-              `bdi` - also flips that row's alignment, and a register has to
-              align. */}
-          <bdi lang={finalist.contentLanguage} dir={contentDir}>
-            {finalist.title}
-          </bdi>
+    <Link href={`/projects/${finalist.slug}`} data-sub={finalist.subId}
+      className="group flex h-full min-w-0 flex-col bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">
+      <div className="relative aspect-[4/5] overflow-hidden bg-mist lg:aspect-[4/5.75]">
+        {cover ? (
+          <Image src={cover} alt="" fill sizes="(min-width: 1024px) 24vw, (min-width: 640px) 42vw, 90vw"
+            className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105" />
+        ) : (
+          <ProjectPlaceholder slug={finalist.slug} title={finalist.title} parentId={finalist.parentId} />
+        )}
+      </div>
+      <div className="flex flex-1 flex-col gap-2 pt-4">
+        <h4 className="text-h4 uppercase group-hover:underline"><bdi lang={finalist.contentLanguage} dir={contentDir}>{finalist.title}</bdi></h4>
+        <p className="text-body-sm text-navy-600">{finalist.maker ? tProject("by", { name: finalist.maker }) : finalist.country} · {finalist.subName}</p>
+        <p className="line-clamp-2 text-body-sm text-navy-600"><bdi lang={finalist.contentLanguage} dir={contentDir}>{finalist.description}</bdi></p>
+        <span className="v2-finalist-link mt-auto flex min-h-11 items-center justify-between gap-2 px-4 font-display text-coord uppercase text-white">
+          {tVote("votes", { count: finalist.votes })}
+          <ArrowRight aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
         </span>
-        {/* The sub-category leads the meta line: it was the ruled heading over
-            a block of these rows until the groups merged under their parent
-            (§1.6 `[map-update]`, 2026-08-25), and it is the group a vote is
-            actually cast in - not a detail to lose on the way. */}
-        <span className="mt-1.5 flex flex-wrap items-baseline gap-x-3 font-display text-coord uppercase text-navy-600">
-          <span className="text-navy-900">{finalist.subName}</span>
-          <span aria-hidden className="text-navy-900/25">
-            /
-          </span>
-          {finalist.maker ? (
-            <span>{tProject("by", { name: finalist.maker })}</span>
-          ) : null}
-          <span aria-hidden className="text-navy-900/25">
-            /
-          </span>
-          <span>{finalist.country}</span>
-        </span>
-        <span className="mt-3 block max-w-[62ch] text-body-sm text-navy-600">
-          <bdi lang={finalist.contentLanguage} dir={contentDir}>
-            {finalist.description}
-          </bdi>
-        </span>
-      </span>
-
-      {/* `div`, not `span`: `PixelGrid` renders a div, and a div inside a span
-          is invalid nesting. The row is an anchor, which takes flow content, so
-          this is both legal and unchanged in layout - the element was already
-          `display:flex` either way. */}
-      <div className="flex items-start gap-x-4 self-stretch sm:justify-end">
-        {/* The project's frame, before the figure it belongs to.
-
-            **There is no project photography in this build and none is
-            invented.** Every `coverUrl` in the fixtures points into
-            `/placeholders`, a directory that does not exist, so rendering them
-            would have fired 372 requests at 372 missing files.
-            `finalists-view.ts` resolves that to null and the row asks for a
-            file only when there is one.
-
-            What stands in is the motif, seeded from the project's own slug, so
-            every finalist gets a distinct tile that is stable across renders
-            and obviously a pattern rather than a photograph. The category mark
-            was here first and was the wrong answer: it is identical for every
-            row inside a parent, so it printed what the rail beside it already
-            says, once per row, 372 times.
-
-            The tile renders either way, so the column keeps one rhythm whether
-            a project has a frame or not. */}
-        {/* Two boxes, and the outer one never changes.
-
-            The tile grows and squares off under the cursor, which is a change
-            of *shape* rather than of scale - a non-uniform scale would stretch
-            the photograph, while a taller box simply lets `object-cover` crop
-            it differently. But width and height are laid out, so animating them
-            in flow would shove the vote figure and the arrow around every time
-            the pointer crossed a row.
-
-            So the outer box holds the row's space and is fixed forever, and the
-            inner one is taken out of flow and centred in it. It can then be any
-            size it likes without the row noticing.
-
-            The outer box stretches to the row's full height rather than sitting
-            at the top of it, which is what centres the tile on the ROW instead
-            of on its own 60px. That also decides how large the square can get:
-            at the row's middle the tile is beside the description line, which
-            is far shorter than the meta line it used to have to clear.
-            `overflow-hidden` belongs to the inner box, which is the one being
-            clipped; putting it on the outer would crop the growth. */}
-        <div className="relative w-20 shrink-0 self-stretch sm:w-24">
-          <div
-            className={cn(
-              // Anchored to the inline end, not centred, and that is what lets
-              // it get this big: centred growth ate the 16px gap and ran under
-              // the vote figure. Pinned at its end edge it grows the other way,
-              // into the whitespace between the description and the tile -
-              // about 330px of it at 1440. Vertically it still centres, via
-              // `inset-y-0 my-auto`.
-              "absolute inset-y-0 end-0 my-auto h-14 w-20 overflow-hidden bg-navy-950 sm:h-15 sm:w-24",
-              "transition-all duration-300 ease-out",
-              // Landscape to square. The sizes are measured ceilings, not taste:
-              // pinned at its end edge the tile grows toward the inline start
-              // until it reaches the longest line in the left column, and that
-              // headroom depends on how wide the row is. Measured across every
-              // visible row, English being the tighter of the two languages:
-              // 128px at 768, 153 at 1280, **131 at 1440** - the low point,
-              // where the meta line very nearly fills the column - then 197 at
-              // 1536 and 462 at 1920.
-              //
-              // So the size steps with the breakpoint, each one set below the
-              // tightest measurement inside its range: 120 from `sm` (768
-              // measured 128 and a 128px tile touched the description with 0px
-              // to spare), 128 from `xl` (1440's 131 is the floor there), 176
-              // from `2xl` (nothing at or above 1536 measured under 197). A
-              // 144px square was tried at 1440 first and cropped "Palestinian
-              // Territories".
-              //
-              // It does reach past the row vertically into its neighbours,
-              // which is why the row itself takes a stacking context below.
-              "motion-safe:group-hover:size-28 sm:motion-safe:group-hover:size-30 xl:motion-safe:group-hover:size-32 2xl:motion-safe:group-hover:size-44",
-              // The house rule, expressed as `motion-safe` on the growth rather
-              // than `motion-reduce` overrides that undo it. The overrides came
-              // first and were wrong: `2xl:group-hover:size-44` outranks
-              // `sm:motion-reduce:group-hover:w-24` in the cascade, so from 1536
-              // up the tile still grew for a reader who had asked it not to.
-              // Gating the growth leaves nothing to override.
-              "motion-reduce:transition-none",
-            )}
-          >
-            {finalist.cover ? (
-              <Image
-                src={finalist.cover}
-                alt=""
-                fill
-                sizes="80px"
-                className="object-cover"
-              />
-            ) : (
-              <ProjectPlaceholder
-                slug={finalist.slug}
-                title={finalist.title}
-                parentId={finalist.parentId}
-              />
-            )}
-          </div>
-        </div>
-        {/* A fixed measure, because the figure is not: "70" and "1,886" differ
-            by about 40px, and with the column merely flex-ended every row put
-            its tile somewhere else. `tabular-nums` already keeps the digits on
-            one rhythm; this keeps the column on one. */}
-        <span className="min-w-[4.5rem] text-end sm:min-w-[5.5rem]">
-          <span className="sr-only">
-            {tVote("votes", { count: finalist.votes })}
-          </span>
-          <span
-            aria-hidden
-            className="block font-data text-h2 leading-none tabular-nums"
-          >
-            {format.number(finalist.votes)}
-          </span>
-          <span
-            aria-hidden
-            className="mt-1.5 block font-display text-coord uppercase text-navy-600"
-          >
-            {tVote("unit")}
-          </span>
-        </span>
-        <ArrowRight
-          aria-hidden
-          className="mt-1 size-5 shrink-0 text-navy-600 rtl:-scale-x-100"
-        />
       </div>
     </Link>
   );

@@ -93,6 +93,7 @@ export function CycleReadout({
   target,
   since,
   label,
+  expiredStatus,
   stats,
 }: {
   /** ISO instant the cycle is counting down to. */
@@ -101,6 +102,8 @@ export function CycleReadout({
   since: string | null;
   /** Lead-in for the clock, e.g. "Voting closes in". */
   label: string | null;
+  /** The published phase still has authority when a stored deadline passes. */
+  expiredStatus?: string;
   stats: { value: number; labelKey: string }[];
 }) {
   const t = useTranslations("countdown");
@@ -170,9 +173,11 @@ export function CycleReadout({
       <div className="page-shell flex flex-col gap-7 py-7 lg:flex-row lg:gap-0">
         {target ? (
           <section className="flex flex-1 flex-col gap-3.5">
-            <span className="font-display text-coord uppercase text-cream-200/70">{label}</span>
+            <span className="font-display text-coord uppercase text-cream-200/70">
+              {ended && expiredStatus ? t("currentStatus") : label}
+            </span>
             {ended ? (
-              <span className={FIGURE}>{t("ended")}</span>
+              <span className={FIGURE}>{expiredStatus || t("ended")}</span>
             ) : (
               <div className="grid grid-cols-4" role="timer" aria-live="off">
                 {units.map((unit, i) => (

@@ -2,6 +2,7 @@ import { ArrowRight, MapPin, Medal } from "lucide-react";
 import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { EditionArchive } from "@/components/marketing/ceremony-design";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { CeremonyEdition, Cycle } from "@/lib/api/types";
@@ -46,6 +47,7 @@ export async function WinnerYears({
   current,
   title,
   footer,
+  design = false,
 }: {
   /** Newest first, and only years that have published winners. */
   years: { cycle: Cycle; medalCount: number }[];
@@ -67,6 +69,7 @@ export async function WinnerYears({
    * second navigation band beneath it.
    */
   footer?: { body: string; href: string; label: string };
+  design?: boolean;
 }) {
   const [locale, t] = await Promise.all([
     getLocale() as Promise<Locale>,
@@ -75,6 +78,25 @@ export async function WinnerYears({
 
   const others = years.filter(({ cycle }) => cycle.year !== current);
   if (others.length === 0) return null;
+
+  if (design) {
+    return (
+      <section className="bg-navy-900 text-white">
+        <div className="v2-shell pb-14 lg:pb-24">
+          <EditionArchive heading={title ?? t("otherYears")} entries={others.map(({ cycle, medalCount }) => {
+            const edition = ceremonies.find(({ year }) => year === cycle.year);
+            return {
+              year: cycle.year,
+              city: edition?.city[locale],
+              image: edition?.image?.src,
+              detail: t("medals", { count: medalCount }),
+              href: `/winners/${cycle.year}`,
+            };
+          })} />
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="bg-mist text-navy-900">

@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { V2Kicker } from "@/components/marketing/v2-kicker";
 import Image from "next/image";
 
 import { CardTrack } from "@/components/marketing/card-track";
@@ -142,13 +143,56 @@ export async function FeaturedWinner({
 
   if (!wins.length) return null;
 
+  const winnerCards = wins.map(({ result, entry, subCategory, creator }) => {
+    const sheet = result.level as Sheet;
+    const category = subCategory ? subCategory.name[locale] : "";
+    return (
+      <li key={result.id} className="shrink-0 snap-start basis-[78%] sm:basis-[calc((100%-1.5rem)/2)] lg:basis-[calc((100%-3rem)/3)] xl:basis-[calc((100%-4.5rem)/4)]">
+        <Link href={`/projects/${entry.slug}`} className="group block">
+          <div className="@container relative aspect-[2/3] overflow-hidden bg-[#f3f3f9]">
+            <Image
+              src={SHEET[sheet].photo}
+              alt=""
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
+              className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
+            />
+            <Blocks sheet={sheet}>
+              <p className={cn("text-body-sm leading-[1.3]", SHEET[sheet].sub)}>
+                {category}
+                <span className="block">/{tWinners("category")}</span>
+              </p>
+              {/* Sized off the sheet, not the window, and capped where
+                  the longest of the three words fits: BRONZE WINNER
+                  needed 153px inside a 131px block before this. */}
+              <p
+                className={cn(
+                  "max-w-[7ch] font-display uppercase leading-[0.95]",
+                  "text-[clamp(0.75rem,6.4cqw,1.375rem)]",
+                  SHEET[sheet].ink,
+                )}
+              >
+                {tWinners(sheet)}
+              </p>
+            </Blocks>
+          </div>
+          <h3 className="mt-5 text-h4 transition-colors group-hover:text-blue-700">
+            {entry.title}
+          </h3>
+          <p className="mt-1.5 text-body-sm text-navy-600">{creator ?? entry.country}</p>
+        </Link>
+      </li>
+    );
+  });
+
   return (
-    <section className="bg-white text-navy-900">
-      <div className="page-shell section-y">
+    <section data-v2-band="home-winners" className="v2-layout-grid overflow-hidden bg-white text-navy-900">
+      <div className="v2-shell section-y">
         <CardTrack
           heading={
             <div className="max-w-2xl">
-        <h2 className="text-h1">{tWinners("title", { year })}</h2>
+        <V2Kicker name="lastEdition" />
+        <h2 className="text-h1 uppercase">{tWinners("title", { year })}</h2>
         <p className="mt-4 text-body-md text-navy-600">{tWinners("description")}</p>
             </div>
           }
@@ -160,49 +204,7 @@ export async function FeaturedWinner({
             </Button>
           }
         >
-          {wins.map(({ result, entry, subCategory, creator }) => {
-            const sheet = result.level as Sheet;
-            const category = subCategory ? subCategory.name[locale] : "";
-
-            return (
-              <li key={result.id} className="shrink-0 snap-start basis-[78%] sm:basis-[calc((100%-1.5rem)/2)] lg:basis-[calc((100%-3rem)/3)] xl:basis-[calc((100%-4.5rem)/4)]">
-                <Link href={`/projects/${entry.slug}`} className="group block">
-                  <div className="@container relative aspect-[2/3] overflow-hidden bg-[#f3f3f9]">
-                    <Image
-                      src={SHEET[sheet].photo}
-                      alt=""
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
-                      className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
-                    />
-                    <Blocks sheet={sheet}>
-                      <p className={cn("text-body-sm leading-[1.3]", SHEET[sheet].sub)}>
-                        {category}
-                        <span className="block">/{tWinners("category")}</span>
-                      </p>
-                      {/* Sized off the sheet, not the window, and capped where
-                          the longest of the three words fits: BRONZE WINNER
-                          needed 153px inside a 131px block before this. */}
-                      <p
-                        className={cn(
-                          "max-w-[7ch] font-display uppercase leading-[0.95]",
-                          "text-[clamp(0.75rem,6.4cqw,1.375rem)]",
-                          SHEET[sheet].ink,
-                        )}
-                      >
-                        {tWinners(sheet)}
-                      </p>
-                    </Blocks>
-                  </div>
-
-                  <h3 className="mt-5 text-h4 transition-colors group-hover:text-blue-700">
-                    {entry.title}
-                  </h3>
-                  <p className="mt-1.5 text-body-sm text-navy-600">{creator ?? entry.country}</p>
-                </Link>
-              </li>
-            );
-          })}
+          {winnerCards.slice(0, 3)}
 
           {/* The fourth sheet. Honorary is a designation rather than a placed
               result: not enterable, never paid, attached to a person or an
@@ -245,6 +247,7 @@ export async function FeaturedWinner({
               </Link>
             </li>
           ) : null}
+          {winnerCards.slice(3)}
         </CardTrack>
       </div>
     </section>

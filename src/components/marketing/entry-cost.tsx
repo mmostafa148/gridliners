@@ -1,16 +1,7 @@
-import {
-  BadgePercent,
-  Building2,
-  GraduationCap,
-  Layers,
-  Ticket,
-  Undo2,
-  UserRound,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
-import { PixelGrid } from "@/components/brand/pixel-grid";
+import { V2Kicker } from "@/components/marketing/v2-kicker";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type {
@@ -18,7 +9,6 @@ import type {
   PricingConfig,
   PricingWindow,
   SubCategory,
-  Tier,
 } from "@/lib/api/types";
 import { PRICING_WINDOWS, TIERS } from "@/lib/api/types";
 import { currentPricingWindow } from "@/lib/cycle-phase";
@@ -120,17 +110,7 @@ import { cn } from "@/lib/utils";
  * same way. Fixed rather than hashed from the tier string, because a hash
  * would silently redraw all three the day a tier is renamed.
  */
-const TIER_SEED: Record<Tier, number> = {
-  students: 4,
-  freelancers: 12,
-  corporate: 23,
-};
 
-const TIER_ICON: Record<Tier, LucideIcon> = {
-  students: GraduationCap,
-  freelancers: UserRound,
-  corporate: Building2,
-};
 
 export async function EntryCost({
   cycle,
@@ -143,7 +123,7 @@ export async function EntryCost({
   loyaltyRules: PricingConfig["loyaltyRules"];
   subCategories: SubCategory[];
 }) {
-  const [tTiers, tPricing, tFees, tTier, tWindow, tCommon, locale, format] =
+  const [tTiers, tPricing, tFees, tTier, tWindow, tCommon, tNav, locale, format] =
     await Promise.all([
       getTranslations("enter.eligibility"),
       getTranslations("enter.pricing"),
@@ -151,6 +131,7 @@ export async function EntryCost({
       getTranslations("tier"),
       getTranslations("pricingWindow"),
       getTranslations("common"),
+      getTranslations("nav"),
       getLocale() as Promise<Locale>,
       getFormatter(),
     ]);
@@ -172,10 +153,12 @@ export async function EntryCost({
   // `id` only, so the header's Awards menu can point at fees rather than at the
   // top of the page. Nothing here changes but the anchor and its rail clearance.
   return (
-    <section id="fees" className="scroll-mt-[calc(var(--chrome-h)+2rem)] bg-mist text-navy-900">
-      <div className="page-shell section-y">
+    <>
+    <section data-v2-band="entry-cost" id="fees" className="scroll-mt-[calc(var(--chrome-h)+2rem)] bg-mist text-navy-900">
+      <div className="v2-shell section-y">
+        <V2Kicker name="fees" />
         <div className="grid gap-x-16 gap-y-5 lg:grid-cols-12 lg:items-end">
-          <h2 className="text-h1 text-balance lg:col-span-5">
+          <h2 className="text-h1 text-balance uppercase lg:col-span-5">
             {tTiers("title")}
           </h2>
           {/* Both sentences survive the merge: one explains that a tier is
@@ -221,58 +204,36 @@ export async function EntryCost({
           {TIERS.map((tier) => (
             <div
               key={tier}
-              className="relative overflow-hidden bg-navy-950 text-cream-100"
+              className="relative overflow-hidden bg-white text-navy-900"
             >
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden"
-              >
-                {/* Three rows and a smaller cell: about half the depth it
-                    was, which is enough for the edge to break without the
-                    dissolve becoming a feature of its own.
-
-                    Not two rows. The dissolve axis is vertical, so a lane is a
-                    column and its boundary can only land on one of `rows`
-                    steps — at two that is three levels, which reads as
-                    castellation rather than as the motif breaking up. */}
-                <PixelGrid
-                  direction="up"
-                  seed={TIER_SEED[tier]}
-                  cols={34}
-                  rows={3}
-                  density={0.44}
-                  cellSize="clamp(0.75rem, 1.4vw, 1.375rem)"
-                  cellClassName="bg-mist"
-                />
-              </div>
-
-              <div className="relative px-8 pt-10 pb-[calc(2.5rem+clamp(0.75rem,1.4vw,1.375rem)*3)] sm:px-9 sm:pt-12">
+              <div className={cn("relative isolate min-h-36 overflow-hidden px-6 py-7 text-white lg:p-9", tier === "students" ? "bg-blue-700" : tier === "freelancers" ? "bg-[#b84a00]" : "bg-campaign-purple")}>
+                <span aria-hidden className="v2-art-steps absolute inset-y-0 end-0 -z-10 w-[44%] [--category-tint:color-mix(in_srgb,white_65%,transparent)]" />
                 {/* Plain, not on a filled block. The levers below already use a
                     filled square to carry their sign, and repeating that
                     treatment here would make a tier look like a fourth thing
                     that moves the price. */}
-                <TierMark tier={tier} />
 
                 {/* A two-line floor on the name. "Companies / Agencies" wraps
                     while the other two do not, which pushed a whole column of
                     prices 42px out of line with its neighbours. */}
-                <h3 className="mt-7 min-h-[2.6em] text-h3 text-balance text-cream-50">
+                <h3 className="text-h4 text-balance uppercase">
                   {tTier(tier)}
                 </h3>
 
-                <p className="mt-4 min-h-[3.2em] max-w-[30ch] text-body-sm text-cream-200/75">
+                <p className="mt-2 max-w-[27ch] text-body-sm text-white/95">
                   {tTier(`eligibility.${tier}`)}
                 </p>
 
                 {/* Price-led rows. The number is what a reader came for, so it
                     leads its row at data scale and the window it applies to is
                     the label attached to it. */}
-                <dl className="mt-2">
+              </div>
+                <dl className="px-6 py-2">
                   {PRICING_WINDOWS.map((window) => (
                     <div
                       key={window}
                       className={cn(
-                        "flex items-baseline gap-5 border-t border-cream-100/12 py-5",
+                        "flex items-baseline justify-between gap-4 border-b border-navy-900/10 py-4 last:border-0",
                         // The live window is marked by weight and by its own
                         // chip, never by a wash: a warm tint at low alpha over
                         // navy goes muddy the same way it did over the route's
@@ -286,8 +247,8 @@ export async function EntryCost({
                           // does not hold "‏650 US$" — Arabic renders the
                           // currency after the figure, so the price overflowed
                           // its own box and sat on top of the window name.
-                          "order-first min-w-[4.5ch] shrink-0 font-data text-h2 leading-none tabular-nums",
-                          window === live ? "text-gold" : "text-cream-50",
+                          "order-last shrink-0 font-data text-h3 leading-none tabular-nums",
+                          window === live ? "text-blue-700" : "text-navy-900",
                         )}
                       >
                         {usd(format, basePrices[tier][window])}
@@ -296,7 +257,7 @@ export async function EntryCost({
                         <span
                           className={cn(
                             "flex flex-wrap items-center gap-2 font-display text-coord uppercase",
-                            window === live ? "text-gold" : "text-cream-100",
+                            window === live ? "text-blue-700" : "text-navy-900",
                           )}
                         >
                           {tWindow(window)}
@@ -306,14 +267,13 @@ export async function EntryCost({
                             </span>
                           ) : null}
                         </span>
-                        <span className="mt-1.5 block font-data text-caption text-cream-200/60">
+                        <span className="mt-1.5 block font-data text-caption text-navy-600">
                           {range(window)}
                         </span>
                       </dt>
                     </div>
                   ))}
                 </dl>
-              </div>
             </div>
           ))}
         </div>
@@ -339,138 +299,78 @@ export async function EntryCost({
             No plate, no boxes, no filled sign blocks: ruled bands on the
             section's own ground, small type, one column per note. The rules
             separate the two kinds of note; nothing else is drawn. */}
-        <div className="mt-14 border-t border-navy-900/15 pt-9 lg:mt-16">
-          <p className="font-display text-coord uppercase text-navy-600">
-            {tFees("title")}
-          </p>
-
-          <div className="mt-7 grid gap-x-14 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-            <Note icon={Layers} title={tPricing("addOnsTitle")}>
-              <p>{tPricing("addOnsBody")}</p>
-              <p className="mt-3 font-data text-data-sm tabular-nums text-navy-900">
+      </div>
+    </section>
+    <section data-v2-band="entry-discounts" className="v2-pricing-notes bg-navy-900 text-white">
+      <div className="v2-shell section-y">
+        <V2Kicker name="discounts" />
+        <h2 className="text-h1 uppercase">{tFees("title")}</h2>
+        <div className="mt-9 grid gap-8 lg:mt-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16">
+          <div className="space-y-8">
+            <div className="text-white">
+              <h3 className="text-h4 uppercase">{tPricing("addOnsTitle")}</h3>
+              {fees.length > 0 && <p className="mt-4 font-display text-h3 text-campaign-lime">
                 {tPricing("addOnsRange", {
                   min: usd(format, Math.min(...fees)),
                   max: usd(format, Math.max(...fees)),
                 })}
-              </p>
-            </Note>
+              </p>}
+              <p className="mt-3 max-w-[55ch] text-body-sm">{tPricing("addOnsBody")}</p>
+              <Link href="/categories" className="mt-5 inline-flex min-h-11 items-center gap-2 font-display text-coord uppercase underline-offset-4 hover:underline">
+                {tNav("categories")}
+                <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+              </Link>
+            </div>
 
-            <Note icon={BadgePercent} title={tFees("loyaltyTitle")}>
-              <p>{tFees("loyaltyBody")}</p>
-              {/* Sorted by the threshold they start at, not by fixture order:
-                  a discount table read out of order is a puzzle. */}
-              {/* One rate per line. Wrapped inline they broke two-then-one at
-                  this measure, which reads as the column running out of room
-                  rather than as three rates. */}
-              <dl className="mt-3 flex flex-col gap-1">
+            <div>
+              <h3 className="text-h4 uppercase">{tFees("loyaltyTitle")}</h3>
+              <p className="mt-3 max-w-[55ch] text-body-sm text-white/85">{tFees("loyaltyBody")}</p>
+              <dl className="mt-5 divide-y divide-white/20 border-y border-white/20">
                 {[...loyaltyRules]
                   .sort(
                     (a, b) => a.fromSubmissionNumber - b.fromSubmissionNumber,
                   )
                   .map((rule) => (
-                    <div key={rule.id} className="flex items-baseline gap-1.5">
-                      <dt className="font-data text-data-sm tabular-nums text-navy-900">
+                    <div key={rule.id} className="flex items-baseline gap-5 py-3">
+                      <dt className="order-last ms-auto font-data text-data-md tabular-nums text-campaign-lime">
                         {rule.percentOff}%
                       </dt>
-                      <dd className="text-caption text-navy-600">
+                      <dd className="text-body-sm">
                         {rule.label[locale]}
                       </dd>
                     </div>
                   ))}
               </dl>
-            </Note>
+            </div>
 
-            <Note icon={Ticket} title={tFees("promoTitle")}>
-              <p>{tFees("promoBody")}</p>
-            </Note>
-          </div>
-        </div>
-
-        <div className="mt-10 border-t border-navy-900/12 pt-9">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-2">
-            <h3 className="flex items-center gap-2 font-display text-coord uppercase text-navy-600">
-              <Undo2
-                aria-hidden
-                className="size-4 shrink-0 text-blue-700"
-                strokeWidth={1.75}
-              />
-              {tFees("refundTitle")}
-            </h3>
-            <Link
-              href="/terms"
-              className="font-display text-coord uppercase text-blue-700 underline-offset-4 transition-colors hover:text-blue-800 hover:underline"
-            >
-              {tFees("termsLink")}
-            </Link>
+            <div>
+              <h3 className="text-h4 uppercase">{tFees("promoTitle")}</h3>
+              <p className="mt-3 max-w-[55ch] text-body-sm text-white/85">{tFees("promoBody")}</p>
+            </div>
           </div>
 
-          <ul className="mt-6 grid gap-x-14 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
-            {refunds.map((key) => (
-              <li
-                key={key}
-                className="flex items-start gap-3 text-body-sm text-navy-600"
-              >
-                <span
-                  className="mt-[0.5em] size-1.5 shrink-0 bg-blue-700"
-                  aria-hidden
-                />
-                <span>{tFees(key)}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="v2-refund relative isolate flex min-h-80 flex-col overflow-hidden bg-cream-100 p-7 text-navy-900 lg:p-10">
+            <h3 className="text-h2 uppercase">{tFees("refundTitle")}</h3>
+            <ul className="mt-6 grid gap-4">
+              {refunds.map((key) => (
+                <li key={key} className="flex items-start gap-3 text-body-sm text-navy-700">
+                  <span className="mt-[0.5em] size-2 shrink-0 bg-blue-700" aria-hidden />
+                  <span>{tFees(key)}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-auto pt-10 lg:pb-16">
+              <Link href="/terms" className="inline-flex min-h-11 items-center gap-2 font-display text-coord uppercase text-blue-700 underline-offset-4 hover:underline">
+                {tFees("termsLink")}
+                <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+              </Link>
+            </div>
+            <span aria-hidden className="v2-art-steps pointer-events-none absolute inset-y-0 end-0 -z-10 w-[36%] [--category-tint:color-mix(in_srgb,var(--color-gold)_32%,transparent)]" />
+          </div>
         </div>
       </div>
     </section>
-  );
-}
-
-function TierMark({ tier }: { tier: Tier }) {
-  const Icon = TIER_ICON[tier];
-  return <Icon aria-hidden className="size-10 text-cream-200" strokeWidth={1.5} />;
-}
-
-/**
- * One note about the price, under its own mark.
- *
- * These replaced a filled `+` / `−` block, which encoded the direction each
- * note moves the price in. The direction is not lost: every one of these
- * sentences already says it — "each with its own fee", "the less each entry
- * costs" — so the sign was reinforcing copy rather than carrying anything the
- * copy did not. What it was not doing was telling a reader what the note is
- * *about* at a glance, which is the job a mark in a scannable row actually
- * has.
- *
- * `size-5` against an 18px title: an icon that outgrows its own heading stops
- * being a mark and becomes an illustration, and this whole band is an
- * appendix. Stroke 1.75 rather than lucide's 2, for the reason the tier marks
- * use 1.5 — the default reads heavy beside Presicav's fine joins, and these sit
- * on a lighter ground at a smaller size.
- *
- * `aria-hidden`, because the title beside it names the thing.
- */
-function Note({
-  icon: Icon,
-  title,
-  children,
-}: {
-  icon: LucideIcon;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <h3 className="flex items-center gap-2.5 text-h4">
-        <Icon
-          aria-hidden
-          className="size-5 shrink-0 text-blue-700"
-          strokeWidth={1.75}
-        />
-        {title}
-      </h3>
-      <div className="mt-3 max-w-[42ch] text-body-sm text-navy-600">
-        {children}
-      </div>
-    </div>
+    </>
   );
 }
 

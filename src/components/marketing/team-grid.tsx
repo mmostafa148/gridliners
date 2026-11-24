@@ -46,8 +46,8 @@ export async function TeamGrid({ members }: { members: TeamMember[] }) {
   if (!members.length) return null;
 
   return (
-    <section className="bg-mist text-navy-900">
-      <div className="page-shell section-y">
+    <section data-v2-band="team" className="bg-mist text-navy-900">
+      <div className="v2-shell section-y">
         <div className="grid gap-x-16 gap-y-6 lg:grid-cols-12 lg:items-end">
           <h2 className="text-h1 text-balance lg:col-span-5">{t("title")}</h2>
           <p className="max-w-[46ch] text-body-md text-navy-600 lg:col-span-5 lg:col-start-7">

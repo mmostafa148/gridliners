@@ -5,7 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SOCIAL_ACCOUNTS } from "@/components/brand/social-icons";
 import { EnquiryForm } from "@/components/marketing/enquiry-form";
 import { NewsletterBand } from "@/components/marketing/newsletter-band";
-import { PageHeader } from "@/components/marketing/page-header";
+import { InteriorHero } from "@/components/marketing/interior-hero";
 import type { Locale } from "@/i18n/routing";
 
 /**
@@ -84,7 +84,7 @@ export default async function ContactPage({
 
   return (
     <>
-      <PageHeader eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
+      <InteriorHero layout="utility" image={{ src: "/media/editorial/design-talk-square.webp", position: "center 31%" }} eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
 
       {/* ---- the routes: pick the one that fits ------------------------- */}
       <section

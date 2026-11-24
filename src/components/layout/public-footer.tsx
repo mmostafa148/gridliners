@@ -31,17 +31,6 @@ import { SITE_URL } from "@/lib/site";
  * band directly below it. The footer is utility again, and it stays that way on
  * every page rather than by per-page condition.
  *
- * The mark closes the footer whole, edge to edge, and it is the logotype rather
- * than the lockup. The icon was a third of the artwork's width spent repeating
- * a G that is already in the header and in the logo directly above it; without
- * it the type runs the full viewport at 8.17:1 instead of 6.42:1.
- *
- * It fades out downward. A wordmark this size wants to sit under the page
- * rather than on it, and a gradient is how you get that without dropping the
- * whole thing so faint that the top of it stops reading too. The gradient masks
- * the element that carries the dot mask, rather than compositing two mask
- * layers on one element, because nesting is the version that stays legible.
- *
  * Structured data: an Organization and a WebSite node, which nothing on the
  * site emitted before. sameAs is deliberately absent even though the social
  * links are here — sameAs asserts that these accounts are this organisation,
@@ -126,12 +115,7 @@ export async function PublicFooter() {
   return (
     // No top margin. The body ground is white, so a margin here painted a white
     // band between the last section and the footer on every page.
-    //
-    // No bottom padding either: the mark is the last thing and it runs to the
-    // edge. That padding used to clear the header rail on pages short enough
-    // for it to park at the foot of the viewport; what it would now overlap is
-    // the faded end of a decorative mark, which is a trade worth making.
-    <footer className="relative overflow-hidden bg-navy-900 text-cream-100">
+    <footer className="site-footer relative overflow-hidden bg-navy-900 text-cream-100">
       {/* The plate. gap-px over a tinted ground draws every interior rule once
           and nothing around the outside, so it divides without boxing.
           It carries the footer's opening air now that the ask band above it is
@@ -236,20 +220,6 @@ export async function PublicFooter() {
             <LanguageSwitcher className="text-cream-100 hover:bg-cream-100/15 hover:text-cream-100" />
           </div>
         </div>
-      </div>
-
-      {/* Full bleed, no shell. aspect rather than a height, because the mask is
-          `contain` and a box of the wrong ratio letterboxes the mark inside its
-          own container. */}
-      <div
-        aria-hidden
-        className="pointer-events-none mt-10"
-        style={{
-          maskImage: "linear-gradient(to top, transparent, #000 88%)",
-          WebkitMaskImage: "linear-gradient(to top, transparent, #000 88%)",
-        }}
-      >
-        <span className="dotted-logotype block aspect-[196/24] w-full text-cream-100/20" />
       </div>
 
       <script

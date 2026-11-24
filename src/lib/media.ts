@@ -21,217 +21,34 @@ const asset = (name: string, ratio: number, ext = "jpg"): MediaAsset => ({
   ratio,
 });
 
-/**
- * One square of the identity's pixel motif, placed over a frame.
- *
- * `at` names the corner it hangs off and `x`/`y` are whole units from it, so a
- * cluster stays welded to its corner at any hero size instead of drifting with
- * a percentage.
- */
-export interface PixelCell {
-  at: "start-top" | "end-top" | "start-bottom" | "end-bottom";
-  x: number;
-  y: number;
-  /** Units square. Varying this is what stops a cluster reading as graph paper. */
-  span?: number;
-  tone: "navy" | "blue" | "purple" | "lime" | "cream";
-  alpha: number;
-}
-
-/** One frame of the hero. */
+/** One photographic frame of the hero. */
 export interface HeroSlide {
   wide: MediaAsset;
   /** Re-staged for a tall box, not a crop. */
   portrait: MediaAsset;
-  /**
-   * object-position for the wide frame.
-   *
-   * Per slide, because what has to stay in shot differs. The neon group is
-   * anchored to its top end corner; the stage shot is anchored low, because
-   * anchored high its projected Gridliners wordmark grows into the headline on
-   * a wide screen and the brand name ends up printed twice, overlapping.
-   */
+  /** Object position for the wide art, so the subject stays in shot. */
   focus: string;
-  /**
-   * Pixel clusters for this frame, authored not generated.
-   *
-   * Each set has to miss that photograph's own subject as well as the copy and
-   * the controls, and has to pick a tone that belongs to what is underneath —
-   * which is a judgement about the picture, not something a seed can be asked
-   * for. It is also why no two slides carry the same arrangement.
-   */
-  pixels: { wide: PixelCell[]; portrait: PixelCell[] };
-  /**
-   * The block the copy is set on, in pixel units.
-   *
-   * Taken from the deck, where a headline never sits on bare photography — it
-   * sits on a solid field from the same square system, hung off the start edge
-   * with the picture running out beside it. That is a device with an edge, not
-   * a veil across the frame, and it is what lets the near-white press wall
-   * carry cream type at all.
-   */
-  /**
-   * The field the copy sits on, in units from the start edge and from the
-   * copy's own vertical centre. Negative x bleeds off the edge of the screen.
-   *
-   * Coordinates and sizes are whole units, always. Fractional ones read as a
-   * scatter rather than as the identity's grid, which is the difference between
-   * a motif and noise — two-unit cells at odd x tile edge to edge, and one-unit
-   * cells drop into the same lattice.
-   *
-   * Density is the only thing that varies between slides, and it varies with
-   * how much ground the photograph underneath already gives the type.
-   *
-   * Cells under the copy carry weight; the faint ones that ragged the edge live
-   * outside it. Mixed in among the type they let the picture through in patches
-   * and took whole slides under AA while looking, from a distance, exactly the
-   * same.
-   */
-  copyCluster: { x: number; y: number; size: number; tone: PixelCell["tone"]; alpha: number }[];
   copy: null | "jury" | "community";
 }
 
-/**
- * The hero rotation.
- *
- * Nothing sits over these frames; they are shown as supplied. `focus` is the
- * only art direction left, and it is per slide because what has to stay in shot
- * differs — hero-03 is anchored low so its projected Gridliners wordmark does
- * not grow into the headline on a wide screen and print the brand name twice.
- */
 export const heroSlides: HeroSlide[] = [
   {
-    wide: asset("hero-01", 2912 / 1632, "webp"),
+    wide: asset("v2/hero-home", 4096 / 3058, "webp"),
     portrait: asset("hero-01-mobile", 816 / 1456, "webp"),
     focus: "100% 0%",
-    // Neon group on a dark start field. The cluster hangs off the top corners:
-    // deep tones over the empty field, the campaign purple where the frame is
-    // already magenta so the squares read as part of the lighting.
-    // The core is a full rectangle, not a staircase. Stopping a row short left
-    // the tail of the paragraph off the field, and no amount of weight on the
-    // cells that were there could reach it — 3.57:1 at 1440 whether the core
-    // sat at 0.8 or 0.9.
-    copyCluster: [
-      { x: -1, y: -3, size: 2, tone: "navy", alpha: 0.987 },
-      { x: 1, y: -3, size: 2, tone: "navy", alpha: 0.987 },
-      { x: 3, y: -3, size: 2, tone: "blue", alpha: 0.987 },
-      { x: 5, y: -3, size: 2, tone: "navy", alpha: 0.987 },
-      { x: 7, y: -3, size: 2, tone: "navy", alpha: 0.987 },
-      { x: -1, y: -1, size: 2, tone: "navy", alpha: 0.987 },
-      { x: 1, y: -1, size: 2, tone: "blue", alpha: 0.987 },
-      { x: 3, y: -1, size: 2, tone: "navy", alpha: 0.987 },
-      { x: 5, y: -1, size: 2, tone: "navy", alpha: 0.987 },
-      { x: 7, y: -1, size: 2, tone: "blue", alpha: 0.987 },
-      { x: -1, y: 1, size: 2, tone: "blue", alpha: 0.984 },
-      { x: 1, y: 1, size: 2, tone: "navy", alpha: 0.984 },
-      { x: 3, y: 1, size: 2, tone: "navy", alpha: 0.984 },
-      { x: 5, y: 1, size: 2, tone: "blue", alpha: 0.984 },
-      { x: 7, y: 1, size: 2, tone: "navy", alpha: 0.984 },
-      // Ragged edge, all of it clear of the type
-      { x: 9, y: -1, size: 1, tone: "navy", alpha: 0.817 },
-      { x: -1, y: 3, size: 2, tone: "blue", alpha: 0.828 },
-      { x: 1, y: 3, size: 1, tone: "navy", alpha: 0.797 },
-    ],
     copy: null,
-    pixels: {
-      wide: [
-        { at: "end-top", x: 0, y: 0, span: 2, tone: "purple", alpha: 0.843 },
-        { at: "end-top", x: 2, y: 0, tone: "navy", alpha: 0.869 },
-        { at: "end-top", x: 2, y: 1, tone: "purple", alpha: 0.812 },
-        { at: "end-top", x: 0, y: 2, tone: "purple", alpha: 0.797 },
-      ],
-      portrait: [
-        { at: "end-top", x: 0, y: 1, tone: "purple", alpha: 0.802 },
-      ],
-    },
   },
   {
     wide: asset("hero-02", 2912 / 1632, "webp"),
     portrait: asset("hero-02-mobile", 816 / 1456, "webp"),
     focus: "50% 35%",
-    // A near-white press wall, so the squares are the dark ones here. They give
-    // the frame the edge weight it has none of, and the cream cell keeps the
-    // cluster from reading as a hole punched in the picture.
-    // Heaviest block of the three: nothing else stands between cream type and a
-    // white wall.
-    // The densest of the three: a near-white wall gives cream type no ground at
-    // all, so the field has to make it.
-    copyCluster: [
-      { x: -1, y: -3, size: 2, tone: "blue", alpha: 0.974 },
-      { x: 1, y: -3, size: 2, tone: "blue", alpha: 0.974 },
-      { x: 3, y: -3, size: 2, tone: "navy", alpha: 0.974 },
-      { x: 5, y: -3, size: 2, tone: "blue", alpha: 0.974 },
-      { x: 7, y: -3, size: 2, tone: "blue", alpha: 0.974 },
-      { x: -1, y: -1, size: 2, tone: "blue", alpha: 0.984 },
-      { x: 1, y: -1, size: 2, tone: "navy", alpha: 0.984 },
-      { x: 3, y: -1, size: 2, tone: "blue", alpha: 0.984 },
-      { x: 5, y: -1, size: 2, tone: "blue", alpha: 0.984 },
-      { x: 7, y: -1, size: 2, tone: "navy", alpha: 0.984 },
-      { x: -1, y: 1, size: 2, tone: "navy", alpha: 0.979 },
-      { x: 1, y: 1, size: 2, tone: "blue", alpha: 0.979 },
-      { x: 3, y: 1, size: 2, tone: "blue", alpha: 0.979 },
-      { x: 5, y: 1, size: 2, tone: "navy", alpha: 0.979 },
-      { x: 7, y: 1, size: 2, tone: "blue", alpha: 0.979 },
-      { x: 9, y: -1, size: 1, tone: "blue", alpha: 0.843 },
-      { x: -1, y: 3, size: 2, tone: "blue", alpha: 0.869 },
-      { x: 1, y: 3, size: 1, tone: "navy", alpha: 0.83 },
-    ],
     copy: "jury",
-    pixels: {
-      wide: [
-        { at: "end-top", x: 0, y: 0, tone: "blue", alpha: 0.901 },
-        { at: "end-top", x: 1, y: 0, tone: "navy", alpha: 0.856 },
-        { at: "end-top", x: 0, y: 1, tone: "cream", alpha: 0.856 },
-        { at: "end-top", x: 1, y: 1, tone: "navy", alpha: 0.797 },
-      ],
-      portrait: [
-        { at: "end-top", x: 0, y: 0, tone: "blue", alpha: 0.856 },
-        { at: "end-top", x: 0, y: 1, tone: "cream", alpha: 0.817 },
-      ],
-    },
   },
   {
     wide: asset("hero-03", 2912 / 1632, "webp"),
     portrait: asset("hero-03-mobile", 816 / 1456, "webp"),
     focus: "50% 100%",
-    // The stage shot is already blue and already dark, so this set is the
-    // sparest of the three and carries the single lime cell in the rotation —
-    // one pop against a frame that has none of its own.
-    // This frame is already dark where the copy lands, so its field is the
-    // lightest of the three. It also carries the rotation's one lime cell.
-    copyCluster: [
-      { x: -1, y: -3, size: 2, tone: "navy", alpha: 0.932 },
-      { x: 1, y: -3, size: 2, tone: "blue", alpha: 0.932 },
-      { x: 3, y: -3, size: 2, tone: "navy", alpha: 0.932 },
-      { x: 5, y: -3, size: 2, tone: "navy", alpha: 0.932 },
-      { x: 7, y: -3, size: 2, tone: "blue", alpha: 0.932 },
-      { x: -1, y: -1, size: 2, tone: "blue", alpha: 0.958 },
-      { x: 1, y: -1, size: 2, tone: "navy", alpha: 0.958 },
-      { x: 3, y: -1, size: 2, tone: "navy", alpha: 0.958 },
-      { x: 5, y: -1, size: 2, tone: "blue", alpha: 0.958 },
-      { x: 7, y: -1, size: 2, tone: "navy", alpha: 0.958 },
-      { x: -1, y: 1, size: 2, tone: "navy", alpha: 0.948 },
-      { x: 1, y: 1, size: 2, tone: "navy", alpha: 0.948 },
-      { x: 3, y: 1, size: 2, tone: "blue", alpha: 0.948 },
-      { x: 5, y: 1, size: 2, tone: "navy", alpha: 0.948 },
-      { x: 7, y: 1, size: 2, tone: "navy", alpha: 0.948 },
-      { x: 9, y: -1, size: 1, tone: "blue", alpha: 0.804 },
-      { x: -1, y: 3, size: 2, tone: "navy", alpha: 0.823 },
-      { x: 1, y: 3, size: 1, tone: "lime", alpha: 0.948 },
-    ],
     copy: "community",
-    pixels: {
-      wide: [
-        { at: "end-top", x: 0, y: 0, span: 2, tone: "navy", alpha: 0.883 },
-        { at: "end-top", x: 2, y: 0, tone: "blue", alpha: 0.856 },
-        { at: "end-top", x: 2, y: 1, tone: "blue", alpha: 0.791 },
-        { at: "end-top", x: 0, y: 2, tone: "lime", alpha: 0.883 },
-      ],
-      portrait: [
-        { at: "end-top", x: 0, y: 0, tone: "navy", alpha: 0.849 },
-        { at: "end-top", x: 0, y: 1, tone: "lime", alpha: 0.856 },
-      ],
-    },
   },
 ];
 

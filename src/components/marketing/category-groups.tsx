@@ -11,8 +11,8 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
+import { CompositionPixels } from "@/components/brand/composition-pixels";
 
-import { PixelGrid } from "@/components/brand/pixel-grid";
 import { EmptyState } from "@/components/shared/status-patterns";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -20,6 +20,8 @@ import type { ParentCategory, SubCategory } from "@/lib/api/types";
 import { categoryImage } from "@/lib/media";
 import { usd } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { categoryArtwork } from "@/lib/website-v2-categories";
+import { cardPixels } from "@/lib/website-v2-pixels";
 
 /**
  * One mark per parent, from `lucide-react` — already a dependency, ISC-licensed
@@ -164,20 +166,16 @@ export async function CategoryGroups({
             // changes sides. The seam's cells are painted in the section's own
             // ground so it is the page breaking into the photograph, not a
             // third colour arriving between them.
-            const ground = i % 2 === 0 ? "bg-white" : "bg-mist";
-            const seam = i % 2 === 0 ? "bg-white" : "bg-mist";
-            const image = categoryImage[parent.id];
+            const art = categoryArtwork[parent.id];
+            const image = art ? `/media/v2/${art.image}.webp` : categoryImage[parent.id]?.src;
 
             return (
               <section
                 key={parent.id}
                 id={parent.id}
-                className={cn(
-                  "scroll-mt-28 text-navy-900 md:scroll-mt-32",
-                  ground,
-                )}
+                className="scroll-mt-28 bg-white text-navy-900 md:scroll-mt-32"
               >
-                <div className="page-shell py-14 lg:py-20">
+                <div className="v2-shell py-10 lg:py-16">
                   <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
                     {/* The work itself. `alt=""` because the section names the
                         category in the heading beside it: the frame illustrates
@@ -185,77 +183,35 @@ export async function CategoryGroups({
                         for every photograph on this build that is not a record
                         of a real event. */}
                     {image ? (
-                      <div className="relative lg:col-span-5">
-                        <div className="relative aspect-[5/4] overflow-hidden">
+                      <div className={cn("relative lg:col-span-6", i % 2 === 1 && "lg:order-last")} style={{
+                        "--category-tint": art?.color,
+                        "--category-ink": art?.ink,
+                      } as React.CSSProperties}>
+                        <div className="v2-pixel-canvas relative isolate aspect-[3/2] overflow-hidden bg-navy-950">
                           <Image
-                            src={image.src}
+                            src={image}
                             alt=""
                             fill
                             // Half the shell from lg, full width below it.
                             sizes="(min-width: 1024px) 42vw, 100vw"
                             className="object-cover"
                           />
+                          <CompositionPixels layers={cardPixels[parent.id] ?? []} referenceWidth={768} className="pointer-events-none absolute inset-0" />
+                          <span aria-hidden className={cn("absolute bottom-5 font-display text-h4 text-[var(--category-ink,white)]", i % 2 === 0 ? "start-5" : "end-5")}>
+                            {String(i + 1).padStart(2, "0")}
+                          </span>
                         </div>
 
                         {/* The ground breaking into the picture on the edge that
                             faces the copy. Logical inset, so it moves to the
                             other edge under RTL with the rest of the grid. */}
-                        <div
-                          aria-hidden
-                          className="pointer-events-none absolute inset-y-0 end-0 hidden overflow-hidden lg:block"
-                        >
-                          <PixelGrid
-                            direction="start"
-                            seed={parent.order * 7}
-                            cols={4}
-                            rows={14}
-                            density={0.34}
-                            cellSize="clamp(1rem, 2.2vw, 2.25rem)"
-                            cellClassName={seam}
-                          />
-                        </div>
                       </div>
                     ) : null}
 
-                    <div className={image ? "lg:col-span-7" : "lg:col-span-12"}>
-                      {/* The mark and the code, with the way in on the far edge
-                          of the same line: what identifies the category, and the
-                          one thing a reader can do about it. */}
-                      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
-                        <div className="flex items-center gap-4">
-                          {/* The mark identifies, it does not rank: seven peers,
-                              one object each, at one weight. */}
-                          <CategoryMark parentId={parent.id} />
-                          {/* The mark alone. A two-letter code stood beside it
-                              and, spelled out, was simply the title repeated a
-                              line above itself (§1.3 `[map-update]`,
-                              2026-08-25). */}
-                        </div>
+                    <div className={image ? "lg:col-span-6" : "lg:col-span-12"}>
+                      <CategoryMark parentId={parent.id} />
 
-                        {/* A link, not a filled button. Seven filled buttons
-                            down one page would out-shout the closing band and
-                            turn a reference page into a sales sheet; this is the
-                            treatment `SectionHeading` and the terms link use.
-
-                            It points at How to Enter because that is where an
-                            entry actually starts today. Carrying the category
-                            into the entry form is Phase 2 work, recorded as
-                            such. */}
-                        <Link
-                          href="/how-to-enter"
-                          className="inline-flex items-center gap-2 font-display text-coord uppercase text-blue-700 underline-offset-4 transition-colors hover:text-blue-800 hover:underline"
-                        >
-                          {t("group.apply")}
-                          {/* Logical rotation: the arrow points along the
-                              reading direction and flips with the page. */}
-                          <ArrowRight
-                            aria-hidden
-                            className="size-4 shrink-0 transition-transform rtl:-scale-x-100"
-                          />
-                        </Link>
-                      </div>
-
-                      <h3 className="mt-7 text-h1 text-balance">
+                      <h3 className="mt-5 text-h2 text-balance uppercase">
                         {parent.name[locale]}
                       </h3>
                       <p className="mt-1 font-display text-coord uppercase text-navy-600">
@@ -283,7 +239,7 @@ export async function CategoryGroups({
                         {subs.map((sub) => (
                           <div
                             key={sub.id}
-                            className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-navy-900/10 py-3.5"
+                            className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 py-3.5 odd:bg-mist"
                           >
                             {/* The name and its fee. The row led with the
                                 sub-category's code and then named it; the code
@@ -301,6 +257,10 @@ export async function CategoryGroups({
                           </div>
                         ))}
                       </dl>
+                      <Link href="/how-to-enter" className="mt-5 inline-flex min-h-11 items-center gap-2 font-display text-coord uppercase text-blue-700 underline-offset-4 hover:underline">
+                        {t("group.apply")}
+                        <ArrowRight aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
+                      </Link>
                     </div>
                   </div>
                 </div>
