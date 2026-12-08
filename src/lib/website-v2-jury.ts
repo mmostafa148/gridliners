@@ -19,7 +19,21 @@ export function jurorPortrait(juror: Juror) {
 export function jurorPixels(juror: Juror): PixelLayer[] {
   const color = portraits[juror.id]?.tone ?? "#ffd600";
   return [
-    [0, 336, 96, 48, color], [96, 336, 48, 48, color], [0, 288, 48, 48, color],
-    [144, 336, 48, 48, color, 0.75], [48, 288, 48, 48, color, 0.78], [0, 240, 48, 48, color, 0.6],
+    [0, 336, 96, 48, color], [96, 336, 48, 48, color, .6], [0, 288, 48, 48, color, .6],
+    [144, 336, 48, 48, color, .2], [48, 288, 48, 48, color, .2], [0, 240, 48, 48, color, .12],
   ];
 }
+
+// Website V2, "Hover state (card 1)" — coordinates in the 392 × 490 portrait.
+const teal = "var(--color-campaign-teal)";
+export const juryProfilePixels: readonly PixelLayer[] = [
+  [0, 418, 219, 72, teal],
+  [219, 454, 36, 36, teal, 0.6],
+  [0, 382, 36, 36, teal, 0.4],
+  [36, 382, 36, 36, teal, 0.3],
+  [356, 454, 36, 36, teal, 0.3],
+  [320, 382, 36, 36, teal, 0.7],
+  [356, 346, 36, 36, teal, 0.4],
+  [36, 346, 36, 36, teal, 0.7],
+  [0, 274, 36, 36, teal, 0.5],
+];

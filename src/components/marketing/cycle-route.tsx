@@ -1,7 +1,9 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 
 import type { Cycle, CyclePhase } from "@/lib/api/types";
-import { PHASE_SEQUENCE, phaseIndex } from "@/lib/cycle-phase";
+import { PHASE_SEQUENCE, phaseIndex, phasePresentation } from "@/lib/cycle-phase";
+import { Countdown } from "@/components/shared/countdown";
+import { V2Kicker } from "@/components/marketing/v2-kicker";
 import { cn } from "@/lib/utils";
 
 /**
@@ -55,11 +57,12 @@ import { cn } from "@/lib/utils";
  * just read, instead of standing over them as a header.
  */
 export async function CycleRoute({ cycle }: { cycle: Cycle }) {
-  const [t, tPhase, format] = await Promise.all([
+  const [t, tPhase, tCountdown, format] = await Promise.all([
     // `enter.cycle`, not `home.cycle`: this section was built for Home, moved
     // off it, and belongs to How to Enter now. Its copy moved with it.
     getTranslations("enter.cycle"),
     getTranslations("cyclePhase"),
+    getTranslations("home.countdown"),
     getFormatter(),
   ]);
 
@@ -74,6 +77,8 @@ export async function CycleRoute({ cycle }: { cycle: Cycle }) {
   };
 
   const current = phaseIndex(cycle.phase);
+  const deadline = phasePresentation(cycle).countdown;
+  const futureDeadline = deadline && Date.parse(deadline.target) > Date.now() ? deadline : null;
 
   const stations = PHASE_SEQUENCE.map((phase, i) => ({
     phase,
@@ -104,16 +109,13 @@ export async function CycleRoute({ cycle }: { cycle: Cycle }) {
             section opening on half a row of empty white — and it is used by
             two components that have not reached a page yet, so changing it
             would be changing something nothing has reviewed. */}
-        <div className="grid gap-x-16 gap-y-5 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-6">
-            <p className="font-display text-coord uppercase text-blue-700">
-              {t("eyebrow")}
-            </p>
-            <h2 className="mt-4 text-h1 text-balance uppercase">{t("title")}</h2>
+        <div className="v2-phase-heading grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+          <div>
+            <V2Kicker name="cycle" />
+            <h2 className="text-h1 uppercase">{t("title")}</h2>
           </div>
-          <p className="max-w-[52ch] text-body-md text-navy-600 lg:col-span-5 lg:col-start-8">
-            {t("description")}
-          </p>
+          {futureDeadline ? <Countdown target={futureDeadline.target} label={tCountdown(futureDeadline.labelKey)} /> :
+            <div><p className="v2-index-kicker text-blue-700">{t("now")}</p><p className="mt-2 font-display text-h3 font-bold">{tPhase(cycle.phase)}</p></div>}
         </div>
 
         {/* The six phases as one contained object.
@@ -142,7 +144,7 @@ export async function CycleRoute({ cycle }: { cycle: Cycle }) {
               key={s.phase}
               aria-current={s.isCurrent ? "step" : undefined}
               className={cn(
-                "px-8 py-9 sm:px-9 sm:py-10",
+                "v2-phase-card",
                 // Six cards with air between them, not one plate ruled into
                 // sixths. The gap matches the tier plates on this page, so the
                 // two sections separate their parts by the same distance.
@@ -153,52 +155,27 @@ export async function CycleRoute({ cycle }: { cycle: Cycle }) {
                   that has a chip. A bare numeral is 16px and the chip row is
                   taller, so the live cell pushed its own name, date and prose
                   down and a row of three cells came out on two baselines. */}
-              <div className="flex min-h-7 flex-wrap items-center gap-x-4 gap-y-2">
-                <p
-                  aria-hidden
-                  className={cn(
-                    "font-display text-h3 leading-none tabular-nums",
-                    // 16px is not large text, so 4.5:1 applies. `navy-500` is
-                    // 3.45:1 and has been reached for twice in this file.
-                    s.isCurrent ? "text-gold" : "text-navy-600",
-                  )}
-                >
-                  {String(s.i + 1).padStart(2, "0")}
-                </p>
-                {s.isCurrent ? (
-                  <span className="inline-flex items-center gap-2 bg-campaign-lime px-2 py-0.5 font-display text-coord uppercase text-navy-900">
-                    <span className="size-1.5 bg-navy-900/70" aria-hidden />
-                    {t("now")}
-                  </span>
-                ) : null}
-                <span className="ms-auto flex gap-1" aria-hidden>
+              <div className="flex min-h-7 items-center justify-between gap-3">
+                <span className="v2-phase-pixels flex" aria-hidden>
                   {stations.map((dot) => (
-                    <span key={dot.phase} className={cn("size-1.5", dot.i <= s.i ? s.isCurrent ? "bg-campaign-lime" : "bg-blue-700" : "bg-current opacity-20")} />
+                    <span key={dot.phase} className={dot.i <= s.i && (s.isPast || s.isCurrent) ? s.isCurrent ? "bg-campaign-lime" : "bg-blue-700" : s.isCurrent ? "bg-white/20" : "bg-navy-900/10"} />
                   ))}
                 </span>
+                <span className={cn("v2-phase-state", s.isCurrent ? "bg-campaign-lime text-navy-900" : s.isPast ? "bg-navy-900 text-white" : "border border-navy-900 text-navy-900")}>{t(s.isCurrent ? "now" : s.isPast ? "done" : "next")}</span>
               </div>
-
-              {/* A two-line floor, so six cells put their dates and their prose
-                  on the same baselines whether a name wraps or not. */}
-              <h3
-                className={cn(
-                  "mt-5 min-h-[2.7em] text-h4 text-balance",
-                  s.isCurrent ? "text-cream-50" : "text-navy-900",
-                )}
-              >
-                {s.name}
-              </h3>
+              <p aria-hidden className="v2-phase-number">{String(s.i+1).padStart(2,"0")}</p>
 
               {/* Every cell reserves the date line: configuration has no date,
                   and without the floor its prose would ride up alone. */}
               <p
                 className={cn(
-                  "min-h-[1.5rem] font-data text-data-sm tabular-nums",
-                  s.isCurrent ? "text-gold" : "text-navy-900",
+                  "v2-phase-date font-sans text-coord uppercase",
+                  s.isCurrent ? "text-campaign-lime" : "text-navy-600",
                 )}
               >
-                {s.date}
+                {s.date ?? t("beforeEntries")}
               </p>
+              <h3 className="v2-phase-name font-display font-bold">{s.name}</h3>
 
               <p
                 className={cn(
@@ -221,9 +198,7 @@ export async function CycleRoute({ cycle }: { cycle: Cycle }) {
             rather than continuing it.
 
             Wording is the approved string, restored verbatim. */}
-        <p className="mt-8 max-w-[60ch] text-body-sm text-navy-600">
-          {t("note")}
-        </p>
+        <p className="mt-8 max-w-[74ch] text-body-sm text-navy-600">{t("note")}</p>
       </div>
     </section>
   );

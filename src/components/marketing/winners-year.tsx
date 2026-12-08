@@ -68,7 +68,7 @@ export async function WinnersYear({ winners }: { winners: YearWinners }) {
           client's direction, which is where 1.6 put its own archive and why
           that screen's header switcher was struck out. One way to change year,
           not two. */}
-      <DesignHero name="winners" eyebrow={String(year)} title={t("title")} lead={t("lead")} actions={<DesignActions cycle={activeCycle} />} />
+      <DesignHero name="winners" eyebrow={String(year)} title={t("title")} lead={hasResults ? t("heroLead", { year }) : t("lead")} actions={<DesignActions cycle={activeCycle} />} />
       <DesignReadout cycle={winners.cycle} entries={finalists.length} groups={winners.groupCount} />
 
       {hasResults ? (

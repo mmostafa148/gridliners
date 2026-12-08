@@ -71,7 +71,7 @@ export interface ProjectView {
   /** Base sub-category first, then any paid add-ons, in taxonomy order. */
   standings: ProjectStanding[];
   /** The public count. One pool, however many groups it stands in. */
-  votes: number;
+  votes: number | null;
   votingState: VotingState;
   /**
    * Whether this entry's groups have been finalized at all.
@@ -182,15 +182,17 @@ export async function projectBySlug(slug: string): Promise<ProjectView | null> {
   const entry = await api.entries.getBySlug(slug);
   if (!entry || entry.state !== "shortlisted") return null;
 
-  const [cycle, maker, subCategories, parents, published, votes] = await Promise.all([
+  const [cycle, maker, subCategories, parents, published] = await Promise.all([
     api.cycles.getById(entry.cycleId),
     api.participants.getById(entry.participantId),
     api.taxonomy.subCategories(),
     api.taxonomy.parentCategories(),
     api.results.published(entry.cycleId),
-    api.votes.countForEntry(entry.id),
   ]);
   if (!cycle) return null;
+  const votes = phaseIndex(cycle.phase) > phaseIndex("voting")
+    ? await api.votes.countForEntry(entry.id)
+    : null;
 
   const tier = effectiveTier(entry);
   const subById = new Map(subCategories.map((sub) => [sub.id, sub]));

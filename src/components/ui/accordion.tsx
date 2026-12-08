@@ -53,8 +53,11 @@ function AccordionItem({
 function AccordionTrigger({
   className,
   children,
+  indicator = "chevron",
   ...props
-}: React.ComponentProps<typeof AccordionPrimitive.Trigger>) {
+}: React.ComponentProps<typeof AccordionPrimitive.Trigger> & {
+  indicator?: "chevron" | "pixel";
+}) {
   return (
     <AccordionPrimitive.Header className="flex">
       <AccordionPrimitive.Trigger
@@ -73,11 +76,18 @@ function AccordionTrigger({
         {children}
         {/* Rotates rather than swaps glyph, so the state change is one
             continuous thing. Vertical rotation needs no RTL mirror. */}
-        <ChevronDown
-          className="mt-1 size-5 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none"
-          strokeWidth={2}
-          aria-hidden
-        />
+        {indicator === "pixel" ? (
+          <span aria-hidden className="relative grid size-7 shrink-0 place-items-center border border-current group-data-[state=open]:text-campaign-lime">
+            <span className="absolute h-0.5 w-3.5 bg-current" />
+            <span className="absolute h-3.5 w-0.5 bg-current transition-transform duration-200 group-data-[state=open]:scale-y-0 motion-reduce:transition-none" />
+          </span>
+        ) : (
+          <ChevronDown
+            className="mt-1 size-5 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none"
+            strokeWidth={2}
+            aria-hidden
+          />
+        )}
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   );

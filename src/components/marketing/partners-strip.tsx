@@ -8,22 +8,13 @@ import { cn } from "@/lib/utils";
 /**
  * Partners & Sponsors, as a logo grid.
  *
- * Separators only, no frame. The lines are the 1px gaps in the grid showing a
- * tinted ground through, which draws every interior rule exactly once and
- * nothing at all around the outside — a boxed-in grid reads as a table, and
- * these rules are meant to separate the marks rather than contain them. They sit
- * at 8% navy, faint enough to be structure rather than drawing.
+ * Each tier group has continuous 1px rules at the top, bottom and between
+ * rows, with vertical dividers only between columns. The original design
+ * uses #E3E5EE for every rule and leaves both outside edges open.
  *
- * One uniform grid, no tier bands. Tier is carried by reading order and by a
- * light touch of scale: principals first and a shade larger, supporters last and
- * a shade smaller. Captioned bands said it a third time and turned one grid into
- * three.
- *
- * Short rows are padded out. That tinted ground is only meant to show as
- * hairlines, and a row the marks do not fill would show it as a block instead.
- * The three column counts leave three different remainders, so the fillers are
- * computed per breakpoint and each hides itself in the layouts that came out
- * even.
+ * Short rows are padded out so their rules continue across the grid. The three
+ * column counts leave different remainders, so the fillers are computed per
+ * breakpoint and each hides itself in the layouts that came out even.
  *
  * ── The marks ──────────────────────────────────────────────────────────────
  *
@@ -61,18 +52,18 @@ const SHOW = { base: "", sm: "sm:block", lg: "lg:block" };
 const HIDE = { base: "hidden", sm: "sm:hidden", lg: "lg:hidden" };
 
 function Mark({ partner }: { partner: Partner }) {
-  const height = Math.round(CAP * TIER_CAP[partner.tier] * (partner.logoScale ?? 1));
+  const primaryHeights: Record<string, number> = { "p-adobe": 48, "p-d3": 52, "p-amazon": 52, "p-behance": 52, "p-aus": 30 };
+  const height = primaryHeights[partner.id] ?? Math.round(CAP * TIER_CAP[partner.tier] * (partner.logoScale ?? 1));
 
   if (!partner.logoUrl) {
     return (
       <PartnerMark
         name={partner.name}
         seed={partner.id.length * 977 + partner.name.charCodeAt(0)}
+        symbolOnly
         className={cn(
-          "h-auto w-full max-w-[11rem] grayscale",
-          "opacity-75 transition-[filter,opacity] duration-300",
-          "group-hover:grayscale-0 group-hover:opacity-100",
-          "group-focus-visible:grayscale-0 group-focus-visible:opacity-100",
+          "size-14 text-navy-900/55 transition-colors duration-300",
+          "group-hover:text-navy-900 group-focus-visible:text-navy-900",
         )}
       />
     );
@@ -96,7 +87,8 @@ function Mark({ partner }: { partner: Partner }) {
           WebkitMaskPosition: "center",
         }}
         className={cn(
-          "absolute inset-0 bg-navy-900 opacity-80 transition-opacity duration-300",
+          "absolute inset-0 bg-navy-900 transition-opacity duration-300",
+          partner.tier === "principal" ? "opacity-80" : "opacity-[.55]",
           "group-hover:opacity-0 group-focus-visible:opacity-0",
         )}
       />
@@ -128,13 +120,13 @@ export async function PartnersStrip({ partners }: { partners: Partner[] }) {
   return (
     <section data-v2-band="home-partners" className="bg-white text-navy-900">
       <div className="v2-shell section-y">
-        <div className="max-w-2xl">
+        <div className="v2-wide-track-heading">
           <V2Kicker name="partners" />
           <h2 className="text-h1 uppercase">{t("title")}</h2>
           <p className="mt-4 text-body-md text-navy-600">{t("description")}</p>
         </div>
-        <div className="mt-12 grid gap-10 lg:mt-16 lg:gap-14">
-          {principal.length > 0 && <LogoGrid title={t("principal")} partners={principal} />}
+        <div className="mt-12 grid gap-10 lg:mt-16 lg:gap-12">
+          {principal.length > 0 && <LogoGrid title={t("principal")} partners={principal} principal />}
           {otherPartners.length > 0 && <LogoGrid title={t("partner")} partners={otherPartners} />}
         </div>
       </div>
@@ -142,7 +134,7 @@ export async function PartnersStrip({ partners }: { partners: Partner[] }) {
   );
 }
 
-function LogoGrid({ title, partners }: { title: string; partners: Partner[] }) {
+function LogoGrid({ title, partners, principal = false }: { title: string; partners: Partner[]; principal?: boolean }) {
   // How many cells each layout leaves empty in its last row. One filler per
   // missing cell, each visible only in the layouts that are actually short.
   const gaps = {
@@ -153,9 +145,9 @@ function LogoGrid({ title, partners }: { title: string; partners: Partner[] }) {
   const fillers = Math.max(gaps.base, gaps.sm, gaps.lg);
 
   return (
-      <div>
-        <h3 className="mb-4 font-display text-coord uppercase text-navy-700">{title}</h3>
-        <div className="grid grid-cols-2 gap-px bg-navy-900/[0.08] sm:grid-cols-3 lg:grid-cols-5">
+      <div className="v2-logo-grid" data-principal={principal}>
+        <h3 className="mb-4 font-display text-coord uppercase text-navy-700 lg:mb-[26px]">{title}</h3>
+        <div className="v2-logo-grid-cells grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
           {partners.map((partner) => (
             <a
               key={partner.id}

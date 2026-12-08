@@ -20,11 +20,11 @@ export async function EventOverview({ edition, held }: {
   const venue = edition.venue?.[locale];
 
   return (
-    <section className="bg-navy-900 text-white">
+    <section data-v2-band="ceremony-overview" className="bg-navy-900 text-white">
       <div className="v2-shell section-y">
         <div className="mb-9 grid gap-5 lg:mb-14 lg:grid-cols-[3fr_2fr] lg:items-end lg:gap-20">
           <div>
-            <p className="v2-index-kicker">{edition.year}</p>
+            <p className="v2-index-kicker v2-section-kicker">{held ? edition.year : t("upcomingLabel")}</p>
             <h2 className="mt-3 text-h1 uppercase">{t("title")}</h2>
           </div>
           <p className="max-w-[54ch] text-body-md text-white/85">{t("lead")}</p>

@@ -14,13 +14,13 @@ const programmePixels: PixelLayer[] = [
   [640, 512, 128, 128, programmeBlue],
   [512, 512, 128, 128, programmeBlue],
   [640, 384, 128, 128, programmeBlue],
-  [384, 512, 128, 128, programmeBlue, 0.77],
-  [256, 512, 128, 128, programmeBlue, 0.62],
-  [0, 512, 128, 128, programmeBlue, 0.75],
+  [384, 512, 128, 128, programmeBlue, 0.8],
+  [256, 512, 128, 128, programmeBlue, 0.35],
+  [0, 512, 128, 128, programmeBlue, 0.12],
   [512, 384, 128, 128, "#1a1f9a"],
-  [384, 384, 128, 128, programmeBlue, 0.64, true],
-  [640, 256, 128, 128, programmeBlue, 0.64],
-  [512, 256, 128, 128, programmeBlue, 0.45],
+  [384, 384, 128, 128, programmeBlue, 0.16, true],
+  [640, 256, 128, 128, programmeBlue, 0.35],
+  [512, 256, 128, 128, programmeBlue, 0.1],
 ];
 
 /**
@@ -86,23 +86,23 @@ export async function AboutStory({ cycle }: { cycle?: Cycle }) {
             shell of its own with a second gutter on its inside edge. */}
         <div className={cycle ? undefined : "page-edge-pad section-y pe-[var(--gutter)] lg:order-1 lg:flex lg:flex-col lg:justify-center"}>
           {cycle && <V2Kicker name="programme" />}
-          <h2 className={cn("max-w-[22ch] text-h1 text-balance", cycle && "uppercase")}>{t("title")}</h2>
+          <h2 className={cn("text-h1", cycle ? "uppercase" : "max-w-[22ch] text-balance")}>{t("title")}</h2>
 
-          <p className={cn("mt-6 max-w-[46ch] text-body-lg", cycle ? "text-white/90" : "text-navy-800")}>
+          <p className={cn("mt-6 text-body-lg", cycle ? "max-w-[720px] text-white/90" : "max-w-[46ch] text-navy-800")}>
             {t("body1")}
           </p>
 
-          <p className={cn("mt-6 max-w-[52ch] text-body-md", cycle ? "text-white/80" : "text-navy-600")}>
+          <p className={cn("mt-6 text-body-md", cycle ? "max-w-[720px] text-white/80" : "max-w-[52ch] text-navy-600")}>
             {t("body2")}
           </p>
 
-          <p className={cn("mt-6 flex max-w-[52ch] items-start gap-3 text-body-sm", cycle ? "text-white/80" : "text-navy-600")}>
+          {!cycle && <p className="mt-6 flex max-w-[52ch] items-start gap-3 text-body-sm text-navy-600">
             <span
               className="mt-[0.55em] size-1.5 shrink-0 bg-blue-700"
               aria-hidden
             />
             <span>{t("associationNote")}</span>
-          </p>
+          </p>}
           {cycle && <div className="mt-7"><DesignActions cycle={cycle} /></div>}
         </div>
       </div>

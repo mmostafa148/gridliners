@@ -120,7 +120,7 @@ export default async function Image({
     project?.votingState === "results"
       ? (project.standings.find((s) => s.medal)?.medal ?? null)
       : null;
-  const showsCount = project ? project.votingState !== "pre_voting" : false;
+  const showsCount = project?.votes != null && (project.votingState === "closed" || project.votingState === "results");
   // Absolute, because satori fetches it over HTTP rather than off disk.
   // Only a file-backed cover can be composited: satori fetches over HTTP, and a
   // drawn artefact exists only as inline SVG in the page. A generated project's

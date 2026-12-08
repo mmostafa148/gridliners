@@ -2,6 +2,8 @@ import { ArrowRight } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { V2Kicker } from "@/components/marketing/v2-kicker";
+import { CompositionPixels } from "@/components/brand/composition-pixels";
+import { feeHeaderPixels, refundPixels } from "@/lib/website-v2-pixels";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type {
@@ -148,7 +150,7 @@ export async function EntryCost({
   };
 
   const fees = subCategories.map((sub) => sub.additionalFeeUsd);
-  const refunds = ["refund1", "refund2", "refund3", "refund4"] as const;
+  const refunds = ["refund1", "refund2", "refund3"] as const;
 
   // `id` only, so the header's Awards menu can point at fees rather than at the
   // top of the page. Nothing here changes but the anchor and its rail clearance.
@@ -161,32 +163,9 @@ export async function EntryCost({
           <h2 className="text-h1 text-balance uppercase lg:col-span-5">
             {tTiers("title")}
           </h2>
-          {/* Both sentences survive the merge: one explains that a tier is
-              declared and verified, the other that a price is per entry and
-              fixed at checkout. Neither was said anywhere else. */}
-          <div className="lg:col-span-6 lg:col-start-7">
-            <p className="max-w-[54ch] text-body-md text-navy-600">
-              {tTiers("description")}
-            </p>
-            {/* What happens to a proof, said once, next to the sentence about
-                declaring and verifying a tier — which is the moment a proof
-                changes hands.
-
-                Not inside a plate: there are three of them and this is one fact
-                about all three, so a plate would state it three times. Not under
-                the plate grid either, where it would sit beneath three columns
-                of prices, beside the currency and closed-window lines, and read
-                as a fourth pricing footnote. This column is the eligibility
-                portion of the section, so the note belongs in it.
-
-                body-sm rather than body-md marks it as the qualifier it is, in
-                the register this section already uses for factual small print.
-                Wording is the approved string, restored verbatim. */}
-            <p className="mt-3 max-w-[54ch] text-body-sm text-navy-600">
-              {tTiers("note")}
-            </p>
-            <p className="mt-3 max-w-[54ch] text-body-md text-navy-600">
-              {tPricing("description")}
+          <div className="v2-fee-summary lg:col-span-6 lg:col-start-7">
+            <p className="max-w-[640px] text-body-sm text-navy-600">
+              {!live && <>{tPricing("closedNote")} </>}{tCommon("currencyNote")}. {tTiers("proofSummary")}
             </p>
           </div>
         </div>
@@ -200,14 +179,14 @@ export async function EntryCost({
             three edges break three different ways. One dissolve across a
             shared plate could not survive the split, and three copies of the
             same one would read as a repeat. */}
-        <div className="mt-12 grid gap-6 md:grid-cols-3 lg:mt-16">
+        <div className="v2-fee-grid mt-12 grid gap-6 md:grid-cols-3 lg:mt-16">
           {TIERS.map((tier) => (
             <div
               key={tier}
-              className="relative overflow-hidden bg-white text-navy-900"
+              className="v2-fee-card relative overflow-hidden bg-white text-navy-900"
             >
-              <div className={cn("relative isolate min-h-36 overflow-hidden px-6 py-7 text-white lg:p-9", tier === "students" ? "bg-blue-700" : tier === "freelancers" ? "bg-[#b84a00]" : "bg-campaign-purple")}>
-                <span aria-hidden className="v2-art-steps absolute inset-y-0 end-0 -z-10 w-[44%] [--category-tint:color-mix(in_srgb,white_65%,transparent)]" />
+              <div className="v2-fee-header relative isolate overflow-hidden text-white">
+                <CompositionPixels layers={feeHeaderPixels[tier]} referenceWidth={512} referenceHeight={128} className="pointer-events-none absolute inset-0 -z-10" />
                 {/* Plain, not on a filled block. The levers below already use a
                     filled square to carry their sign, and repeating that
                     treatment here would make a tier look like a fourth thing
@@ -216,12 +195,12 @@ export async function EntryCost({
                 {/* A two-line floor on the name. "Companies / Agencies" wraps
                     while the other two do not, which pushed a whole column of
                     prices 42px out of line with its neighbours. */}
-                <h3 className="text-h4 text-balance uppercase">
+                <h3 className="v2-fee-name uppercase">
                   {tTier(tier)}
                 </h3>
 
-                <p className="mt-2 max-w-[27ch] text-body-sm text-white/95">
-                  {tTier(`eligibility.${tier}`)}
+                <p className="v2-fee-description mt-2 text-body-sm">
+                  {tFees(`tierProof.${tier}`)}
                 </p>
 
                 {/* Price-led rows. The number is what a reader came for, so it
@@ -278,17 +257,6 @@ export async function EntryCost({
           ))}
         </div>
 
-        <div className="mt-6 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-2">
-          {live ? <span /> : (
-            <p className="max-w-[60ch] text-body-sm text-navy-600">
-              {tPricing("closedNote")}
-            </p>
-          )}
-          <p className="font-display text-coord uppercase text-navy-600">
-            {tCommon("currencyNote")}
-          </p>
-        </div>
-
         {/* ---- 2 and 3. The notes ------------------------------------------
             Everything below the plate is an appendix to it, and reads like
             one. It was a tinted plate of its own carrying three padded boxes
@@ -308,8 +276,8 @@ export async function EntryCost({
         <div className="mt-9 grid gap-8 lg:mt-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16">
           <div className="space-y-8">
             <div className="text-white">
-              <h3 className="text-h4 uppercase">{tPricing("addOnsTitle")}</h3>
-              {fees.length > 0 && <p className="mt-4 font-display text-h3 text-campaign-lime">
+              <h3 className="font-sans text-sm font-semibold uppercase text-white/70">{tPricing("addOnsTitle")}</h3>
+              {fees.length > 0 && <p className="mt-3 font-display text-[clamp(1.5rem,2.0833vw,2.5rem)] font-bold text-campaign-lime uppercase">
                 {tPricing("addOnsRange", {
                   min: usd(format, Math.min(...fees)),
                   max: usd(format, Math.max(...fees)),
@@ -317,25 +285,25 @@ export async function EntryCost({
               </p>}
               <p className="mt-3 max-w-[55ch] text-body-sm">{tPricing("addOnsBody")}</p>
               <Link href="/categories" className="mt-5 inline-flex min-h-11 items-center gap-2 font-display text-coord uppercase underline-offset-4 hover:underline">
-                {tNav("categories")}
+                {tNav("categories")} {tPricing("andFees")}
                 <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
               </Link>
             </div>
 
             <div>
-              <h3 className="text-h4 uppercase">{tFees("loyaltyTitle")}</h3>
-              <p className="mt-3 max-w-[55ch] text-body-sm text-white/85">{tFees("loyaltyBody")}</p>
-              <dl className="mt-5 divide-y divide-white/20 border-y border-white/20">
+              <h3 className="font-sans text-sm font-semibold uppercase text-white/70">{tFees("loyaltyTitle")}</h3>
+              <dl className="mt-3 divide-y divide-white/15">
                 {[...loyaltyRules]
                   .sort(
                     (a, b) => a.fromSubmissionNumber - b.fromSubmissionNumber,
                   )
                   .map((rule) => (
-                    <div key={rule.id} className="flex items-baseline gap-5 py-3">
-                      <dt className="order-last ms-auto font-data text-data-md tabular-nums text-campaign-lime">
+                    <div key={rule.id} className="flex items-baseline gap-4 py-3">
+                      <span aria-hidden className="v2-loyalty-pixels">{Array.from({length: 3},(_,i)=><i data-active={i < Math.max(1,Math.min(3,Math.round(rule.percentOff/5)))} key={i}/>)}</span>
+                      <dt className="order-last ms-auto font-display text-h4 font-bold tabular-nums text-white">
                         {rule.percentOff}%
                       </dt>
-                      <dd className="text-body-sm">
+                      <dd className="text-body-lg">
                         {rule.label[locale]}
                       </dd>
                     </div>
@@ -344,28 +312,21 @@ export async function EntryCost({
             </div>
 
             <div>
-              <h3 className="text-h4 uppercase">{tFees("promoTitle")}</h3>
-              <p className="mt-3 max-w-[55ch] text-body-sm text-white/85">{tFees("promoBody")}</p>
+              <p className="mt-3 max-w-[640px] text-body-sm text-white/85">{tFees("promoBody")}</p>
             </div>
           </div>
 
-          <div className="v2-refund relative isolate flex min-h-80 flex-col overflow-hidden bg-cream-100 p-7 text-navy-900 lg:p-10">
-            <h3 className="text-h2 uppercase">{tFees("refundTitle")}</h3>
-            <ul className="mt-6 grid gap-4">
-              {refunds.map((key) => (
-                <li key={key} className="flex items-start gap-3 text-body-sm text-navy-700">
-                  <span className="mt-[0.5em] size-2 shrink-0 bg-blue-700" aria-hidden />
-                  <span>{tFees(key)}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-auto pt-10 lg:pb-16">
+          <div className="v2-refund v2-pixel-canvas relative isolate flex min-h-80 flex-col overflow-hidden bg-v2-cream p-7 text-navy-900 lg:p-10">
+            <p className="text-sm font-semibold uppercase text-navy-600">{tFees("refundTitle")}</p>
+            <h3 className="mt-4 font-display text-h2 font-bold uppercase">{tFees("refundHeadline")}</h3>
+            <p className="mt-14 text-body-sm text-navy-700">{refunds.map(key => tFees(key)).join(" ")}</p>
+            <div className="v2-refund-action pt-10">
               <Link href="/terms" className="inline-flex min-h-11 items-center gap-2 font-display text-coord uppercase text-blue-700 underline-offset-4 hover:underline">
                 {tFees("termsLink")}
                 <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
               </Link>
             </div>
-            <span aria-hidden className="v2-art-steps pointer-events-none absolute inset-y-0 end-0 -z-10 w-[36%] [--category-tint:color-mix(in_srgb,var(--color-gold)_32%,transparent)]" />
+            <CompositionPixels layers={refundPixels} referenceWidth={640} referenceHeight={640} className="v2-refund-pixels pointer-events-none absolute inset-0 -z-10" />
           </div>
         </div>
       </div>

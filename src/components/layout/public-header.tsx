@@ -2,7 +2,7 @@
 
 import { ChevronDown, ChevronRight, Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Logo } from "@/components/brand/brand-assets";
 import { SOCIAL_ACCOUNTS } from "@/components/brand/social-icons";
@@ -181,10 +181,19 @@ export function PublicHeader({
   // The foot position belongs to Home's hero and nothing else. Every other
   // page docks the rail at the top, which is where a reader looks for it.
   const isHome = pathname === "/";
+  const [innerScrolled, setInnerScrolled] = useState(false);
+  useEffect(() => {
+    if (isHome) return;
+    const sync = () => setInnerScrolled(window.scrollY > 16);
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => window.removeEventListener("scroll", sync);
+  }, [isHome, pathname]);
 
   return (
     <header
       data-site-rail
+      data-inner-scrolled={!isHome && innerScrolled ? "" : undefined}
       className={cn(
         "fixed inset-x-0 z-40 w-full border-cream-100/12 bg-navy-950/92 text-cream-100 backdrop-blur",
         // On a phone the rail docks under the announcement bar and stays there.
@@ -229,7 +238,7 @@ export function PublicHeader({
         </Link>
 
         <nav
-          className="hidden min-w-0 flex-1 items-center gap-0.5 xl:flex"
+          className={cn("hidden min-w-0 flex-1 items-center gap-0.5", isHome ? "min-[90rem]:flex" : "xl:flex")}
           aria-label="Primary"
         >
           {NAV_ITEMS.map((item) => {
@@ -352,7 +361,7 @@ export function PublicHeader({
               <Button
                 variant="ghost"
                 size="icon-lg"
-                className="text-cream-100 hover:bg-cream-100/10 hover:text-cream-50 max-[24rem]:size-11 xl:hidden"
+                className={cn("text-cream-100 hover:bg-cream-100/10 hover:text-cream-50 max-[24rem]:size-11", isHome ? "min-[90rem]:hidden" : "xl:hidden")}
                 aria-label={t("openMenu")}
               >
                 <Menu strokeWidth={1.5} aria-hidden />

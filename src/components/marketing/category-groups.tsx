@@ -1,14 +1,4 @@
-import {
-  ArrowRight,
-  Camera,
-  Film,
-  LayoutTemplate,
-  MonitorSmartphone,
-  Package,
-  Shapes,
-  Type as TypeMark,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { CompositionPixels } from "@/components/brand/composition-pixels";
@@ -36,27 +26,6 @@ import { cardPixels } from "@/lib/website-v2-pixels";
  * An unmapped parent falls back to the generic mark rather than crashing, so a
  * taxonomy that grows an eighth parent renders before anyone picks its icon.
  */
-const PARENT_MARK: Record<string, LucideIcon> = {
-  "visual-identity": Shapes,
-  packaging: Package,
-  type: TypeMark,
-  photography: Camera,
-  film: Film,
-  digital: MonitorSmartphone,
-  layout: LayoutTemplate,
-};
-
-function CategoryMark({ parentId }: { parentId: string }) {
-  const Icon = PARENT_MARK[parentId] ?? Shapes;
-  return (
-    <Icon
-      aria-hidden
-      className="size-9 shrink-0 text-navy-900"
-      strokeWidth={1.5}
-    />
-  );
-}
-
 /**
  * The frozen taxonomy, as the page's structure.
  *
@@ -173,10 +142,10 @@ export async function CategoryGroups({
               <section
                 key={parent.id}
                 id={parent.id}
-                className="scroll-mt-28 bg-white text-navy-900 md:scroll-mt-32"
+                className="v2-category-detail scroll-mt-28 bg-white text-navy-900 md:scroll-mt-32"
               >
                 <div className="v2-shell py-10 lg:py-16">
-                  <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
+                  <div className="v2-category-detail-grid grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
                     {/* The work itself. `alt=""` because the section names the
                         category in the heading beside it: the frame illustrates
                         a thing the copy already states, which is the house rule
@@ -197,7 +166,7 @@ export async function CategoryGroups({
                             className="object-cover"
                           />
                           <CompositionPixels layers={cardPixels[parent.id] ?? []} referenceWidth={768} className="pointer-events-none absolute inset-0" />
-                          <span aria-hidden className={cn("absolute bottom-5 font-display text-h4 text-[var(--category-ink,white)]", i % 2 === 0 ? "start-5" : "end-5")}>
+                          <span aria-hidden className="v2-category-detail-number" data-side={i % 2 === 0 ? "start" : "end"}>
                             {String(i + 1).padStart(2, "0")}
                           </span>
                         </div>
@@ -208,13 +177,12 @@ export async function CategoryGroups({
                       </div>
                     ) : null}
 
-                    <div className={image ? "lg:col-span-6" : "lg:col-span-12"}>
-                      <CategoryMark parentId={parent.id} />
+                    <div className={image ? "lg:col-span-6" : "lg:col-span-12"} style={{ "--category-tint": art?.color ?? "#2123bc" } as React.CSSProperties}>
 
                       <h3 className="mt-5 text-h2 text-balance uppercase">
                         {parent.name[locale]}
                       </h3>
-                      <p className="mt-1 font-display text-coord uppercase text-navy-600">
+                      <p className="v2-category-detail-count mt-1 font-display text-coord uppercase text-navy-600">
                         {t("group.count", { count: subs.length })}
                       </p>
 

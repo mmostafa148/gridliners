@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -28,6 +28,7 @@ export function CardTrack({
   nextLabel,
   action,
   tone = "light",
+  showProgress = false,
 }: {
   children: React.ReactNode;
   /** The section's own heading block, laid out opposite the controls. */
@@ -37,10 +38,12 @@ export function CardTrack({
   /** The section's own link, sitting with the arrows. */
   action?: React.ReactNode;
   tone?: "light" | "dark";
+  showProgress?: boolean;
 }) {
   const track = useRef<HTMLUListElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
+  const [position, setPosition] = useState({ index: 1, total: 1, fraction: 0 });
 
   const sync = useCallback(() => {
     const el = track.current;
@@ -51,7 +54,14 @@ export function CardTrack({
     const max = el.scrollWidth - el.clientWidth;
     setAtStart(travelled < 2);
     setAtEnd(travelled >= max - 2);
-  }, []);
+    if (showProgress) {
+      const first = el.querySelector("li");
+      const total = el.children.length || 1;
+      const step = (first?.getBoundingClientRect().width ?? el.clientWidth) + parseFloat(getComputedStyle(el).columnGap || "0");
+      const index = Math.min(total, Math.round(travelled / Math.max(1, step)) + 1);
+      setPosition({ index: max > 2 && travelled >= max - 2 ? total : index, total, fraction: max > 0 ? Math.min(1, travelled / max) : 1 });
+    }
+  }, [showProgress]);
 
   useEffect(() => {
     const el = track.current;
@@ -91,6 +101,8 @@ export function CardTrack({
       onClick={() => page(dir)}
       aria-label={label}
       disabled={disabled}
+      data-v2-pager={tone}
+      data-direction={dir === -1 ? "prev" : "next"}
       className={cn(
         // size-12, matching the cta button beside it: at size-11 the squares
         // sat 4px short of it and the control line had two heights.
@@ -104,11 +116,9 @@ export function CardTrack({
             : "border-navy-900/40 text-navy-900 hover:bg-navy-900 hover:text-cream-100",
       )}
     >
-      {dir === -1 ? (
-        <ArrowLeft className="size-4 rtl:-scale-x-100" strokeWidth={2} aria-hidden />
-      ) : (
-        <ArrowRight className="size-4 rtl:-scale-x-100" strokeWidth={2} aria-hidden />
-      )}
+      <Image src={`/media/v2/pager-${tone}-${dir === -1 ? "prev" : "next"}.svg`} alt=""
+        width={tone === "light" ? 21.3333 : 20} height={tone === "light" ? 21.3333 : 20}
+        unoptimized className="rtl:-scale-x-100" />
     </button>
   );
 
@@ -123,7 +133,7 @@ export function CardTrack({
         {heading}
         <div className="flex shrink-0 flex-wrap items-center gap-4">
           {action}
-          <div className="flex items-center gap-2">
+          <div data-v2-track-pager className="flex items-center gap-2">
             {button(-1, prevLabel, atStart)}
             {button(1, nextLabel, atEnd)}
           </div>
@@ -143,7 +153,12 @@ export function CardTrack({
       >
         {children}
       </ul>
-
+      {showProgress && (
+        <div className="v2-track-progress" aria-label={`${position.index} / ${position.total}`}>
+          <div aria-hidden className="v2-track-progress-line"><span style={{ inlineSize: `${(0.230769 + 0.769231 * position.fraction) * 100}%` }} /></div>
+          <p className="v2-track-progress-count" aria-hidden>{String(position.index).padStart(2,"0")} / {String(position.total).padStart(2,"0")}</p>
+        </div>
+      )}
     </div>
   );
 }

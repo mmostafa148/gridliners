@@ -94,12 +94,14 @@ export function PartnerMark({
   name,
   seed,
   className,
+  symbolOnly = false,
 }: {
   name: string;
   seed: number;
   className?: string;
+  symbolOnly?: boolean;
 }) {
-  const ink = MARK_INK[Math.floor(hash(seed, 11) * MARK_INK.length)];
+  const ink = symbolOnly ? "currentColor" : MARK_INK[Math.floor(hash(seed, 11) * MARK_INK.length)];
   const shape = Math.floor(hash(seed, 12) * 4);
   const initials = name
     .split(/\s+/)
@@ -114,7 +116,7 @@ export function PartnerMark({
     // set at x=70, ran leftward across the mark's own artwork and printed on
     // top of it. A drawn logo does not mirror; only the layout around it does.
     <svg
-      viewBox="0 0 260 64"
+      viewBox={symbolOnly ? "0 0 64 64" : "0 0 260 64"}
       className={className}
       role="img"
       aria-label={name}
@@ -144,7 +146,7 @@ export function PartnerMark({
             <rect x="6" y="46" width="14" height="8" />
           </>
         )}
-        <text
+        {!symbolOnly && <><text
           x="70"
           y="41"
           fontFamily="var(--font-presicav), system-ui, sans-serif"
@@ -161,7 +163,7 @@ export function PartnerMark({
           fontSize="10.5"
         >
           {name.length > 30 ? `${name.slice(0, 29)}…` : name}
-        </text>
+        </text></>}
       </g>
     </svg>
   );

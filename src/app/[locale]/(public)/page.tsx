@@ -159,10 +159,11 @@ export default async function HomePage({
 
   // The winners page has carried the maker's name under every title since 2023,
   // so the section needs participants, not just entries.
-  const [news, partners, testimonials, faqs] = await Promise.all([
-    // No limit here: the section splits the list into two columns and
-    // decides how many of each it shows.
+  const [news, announcements, partners, testimonials, faqs] = await Promise.all([
+    // Keep the featured home stories, and include announcements from the
+    // full editorial archive for the dedicated Home filter.
     api.content.news(),
+    api.content.posts({ kind: "news", pageSize: 4 }),
     api.content.partners(),
     api.content.testimonials(),
     api.content.faqs(),
@@ -214,11 +215,9 @@ export default async function HomePage({
 
       <QuickNavigate />
 
-      {/* The whole cohort: the track shows four at a time and carries the
-          rest, where the grid it replaced could only ever hold a row. */}
-      <JuryHighlights jurors={jurors} parentCategories={parentCategories} />
+      <JuryHighlights jurors={jurors} parentCategories={parentCategories} year={cycle.year} />
 
-      <NewsInsights items={news} />
+      <NewsInsights items={[...new Map([...news, ...announcements.items].map((item) => [item.slug, item])).values()]} />
 
       <Testimonials items={testimonials} />
 

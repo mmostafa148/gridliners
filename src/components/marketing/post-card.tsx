@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { NewsItem, PostCategory } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
-import { archiveArtwork, editorialSteps } from "@/lib/website-v2-editorial";
+import { archiveArtwork, editorialSteps, newsTopicColors } from "@/lib/website-v2-editorial";
 
 /**
  * One post in a listing.
@@ -44,7 +44,7 @@ export async function PostCard({
   );
 
   return (
-    <article data-motion-card className={cn("h-full", design && "v2-archive-card bg-white")}>
+    <article data-motion-card className={cn("h-full", design && "v2-archive-card bg-white")} style={design?{"--post-tint":artwork?.tint??newsTopicColors[category?.slug??""]??"#2123bc"} as React.CSSProperties:undefined}>
       <Link
         href={`/news/${post.slug}`}
         className="group flex h-full flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
@@ -62,12 +62,12 @@ export async function PostCard({
               alt=""
               fill
               sizes={featured ? "(max-width: 1024px) 100vw, 66vw" : "(max-width: 640px) 100vw, 33vw"}
-              className="object-cover transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              className="object-cover transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             />
           ) : null}
           {design && (
             <>
-              <CompositionPixels layers={editorialSteps(artwork?.tint ?? "#2123bc")}
+              <CompositionPixels layers={editorialSteps(artwork?.tint ?? "#2123bc", ["news-card-7","news-card-8","news-card-9"].includes(artwork?.image ?? ""))}
                 referenceWidth={512} referenceHeight={384} className="pointer-events-none absolute inset-0" />
               <span className="absolute bottom-2 start-0 m-2 px-2 text-xs font-bold uppercase text-white"
                 style={{ color: artwork?.tint === "#ccff00" ? "#0a1a3c" : "white" }}>
@@ -85,6 +85,7 @@ export async function PostCard({
               <span className="text-navy-600">{category.name[locale]}</span>
             </>
           ) : null}
+          {design && <span className="text-navy-600">· {date}{post.readMinutes? ` · ${t("readTime",{minutes:post.readMinutes})}`:""}</span>}
         </p>
 
         <h3
@@ -101,7 +102,7 @@ export async function PostCard({
         </p>
 
         {/* Pushed to the foot so every card in a row ends on the same line. */}
-        <p className="mt-auto pt-5 font-display text-coord uppercase text-navy-600">
+        <p className={cn("mt-auto pt-5 font-display text-coord uppercase text-navy-600",design&&"hidden")}>
           <time dateTime={post.publishedAt}>{date}</time>
           {post.readMinutes ? (
             <>
@@ -110,7 +111,7 @@ export async function PostCard({
             </>
           ) : null}
         </p>
-        {design && <span className="block pt-5 font-display text-coord uppercase text-blue-700">{tNews("readMore")} →</span>}
+        {design && <span className="mt-auto block pt-5 font-sans text-coord font-bold uppercase text-navy-900">{tNews("readShort")} →</span>}
       </Link>
     </article>
   );

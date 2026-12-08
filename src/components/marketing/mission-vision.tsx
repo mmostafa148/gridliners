@@ -16,9 +16,9 @@ export async function MissionVision() {
         <div className="mt-10 grid gap-6 lg:grid-cols-2 lg:gap-12">
           {statements.map(({ key, title, body }) => (
             <article key={key} className="bg-blue-700 px-7 py-10 sm:px-12">
-              <span aria-hidden className="block text-h3 text-white">“</span>
-              <h3 className="mt-2 font-display text-coord uppercase">{title}</h3>
-              <p className="mt-5 max-w-[34ch] text-h3">{body}</p>
+              <span aria-hidden className="flex gap-1"><i className="size-2.5 bg-white" /><i className={key === "mission" ? "size-2.5 bg-white/50" : "size-2.5 bg-white"} /></span>
+              <h3 className="mt-4 font-sans text-sm font-bold uppercase tracking-wide">{title}</h3>
+              <p className="mt-7 max-w-[640px] font-display text-[clamp(1.125rem,1.4583vw,1.75rem)] font-normal leading-snug">{body}</p>
             </article>
           ))}
         </div>

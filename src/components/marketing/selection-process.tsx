@@ -33,13 +33,13 @@ export async function SelectionProcess() {
         <h2 className="text-h1 text-balance uppercase">{t("title")}</h2>
 
         <dl className="mt-12 grid gap-5 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
-          {rules.map((rule) => (
-            <div key={rule} className="min-h-44 bg-white p-6 text-navy-900">
-              <span aria-hidden className="mb-5 block size-2 bg-campaign-lime" />
+          {rules.map((rule, index) => (
+            <div key={rule} className="min-h-44 bg-[#162546] p-6 text-white">
+              <span aria-hidden className="v2-rule-number mb-5 block text-white">{String(index + 1).padStart(2, "0")}</span>
               <dt className="text-h4 text-balance uppercase">
                 {t(`${rule}Title`)}
               </dt>
-              <dd className="mt-3 max-w-[38ch] text-body-sm text-navy-600">
+              <dd className="mt-3 max-w-[38ch] text-body-sm text-white/75">
                 {t(`${rule}Body`)}
               </dd>
             </div>

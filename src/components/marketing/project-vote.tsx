@@ -13,9 +13,9 @@ import { cn } from "@/lib/utils";
  *
  * The action now appears twice - as the hero's call to action and in the bar
  * that docks under the header - and **both have to be the same vote**. Two
- * components each holding their own `useState` would show 1,420 in one and
- * 1,421 in the other the moment somebody voted, so the count, the voted flag
- * and the modal live here and both surfaces read them.
+ * components each holding their own `useState` might disagree about whether
+ * the voter has already voted, so the voted flag, published count and modal
+ * live here and both surfaces read them. Live counts are not public.
  *
  * **The bar hides while the hero's button is on screen.** They are the same
  * action; showing both at once is the page asking twice. A sentinel at the foot
@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
  */
 
 interface VoteState {
-  count: number;
+  count: number | null;
   voted: boolean;
   state: VotingState;
   open: () => void;
@@ -58,12 +58,12 @@ export function ProjectVoteProvider({
 }: {
   entryId: string;
   projectTitle: string;
-  votes: number;
+  votes: number | null;
   state: VotingState;
   children: React.ReactNode;
 }) {
   const [modal, setModal] = useState(false);
-  const [count, setCount] = useState(votes);
+  const count = state === "open" || state === "pre_voting" ? null : votes;
   const [voted, setVoted] = useState(false);
 
   return (
@@ -79,7 +79,7 @@ export function ProjectVoteProvider({
           projectTitle={projectTitle}
           onVoted={() => {
             setVoted(true);
-            setCount((n) => n + 1);
+            // Voting confirms an action, never a live public tally.
           }}
         />
       ) : null}
@@ -91,6 +91,7 @@ export function ProjectVoteProvider({
 function Count({ size }: { size: "hero" | "bar" }) {
   const { count } = useVote();
   const t = useTranslations("project.standing");
+  if (count === null) return null;
   return (
     <p className={cn(
       "flex items-baseline gap-3",
@@ -120,12 +121,12 @@ function Count({ size }: { size: "hero" | "bar" }) {
  * while the button is something to press and belongs with the other things a
  * reader can press.
  *
- * Absent before voting opens - a zero there would read as a result rather than
- * as a window that has not started.
+ * Absent before and during voting. The count is displayed only after voting
+ * closes.
  */
 export function HeroVoteCount() {
   const { state } = useVote();
-  if (state === "pre_voting") return null;
+  if (state === "pre_voting" || state === "open") return null;
   return <Count size="hero" />;
 }
 
@@ -225,7 +226,7 @@ export function VoteBar() {
           <p className="hidden min-w-0 truncate font-display text-coord uppercase text-cream-200/75 sm:block">
             {t("title")}
           </p>
-          <div className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 sm:flex sm:w-auto sm:shrink-0 sm:gap-5">
+          <div className={cn("grid w-full min-w-0 items-center gap-3 sm:flex sm:w-auto sm:shrink-0 sm:gap-5", state === "open" ? "grid-cols-1" : "grid-cols-[auto_minmax(0,1fr)]")}>
             <Count size="bar" />
             {state === "open" ? (
               voted ? (

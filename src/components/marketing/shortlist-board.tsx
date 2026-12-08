@@ -5,7 +5,6 @@ import Image from "next/image";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
-import { ParentMark } from "@/components/brand/parent-mark";
 import { TierMark } from "@/components/brand/tier-mark";
 import { ProjectPlaceholder } from "@/components/shared/project-placeholder";
 import { EmptyState } from "@/components/shared/status-patterns";
@@ -64,7 +63,7 @@ const VISIBLE = 4;
  */
 type Selection = { parentId: string; subId: string | null } | null;
 
-export function ShortlistBoard({ view }: { view: ShortlistView }) {
+export function ShortlistBoard({ view, votingOpen }: { view: ShortlistView; votingOpen: boolean }) {
   const [selection, setSelection] = useState<Selection>(null);
   const [openParentId, setOpenParentId] = useState<string | null>(null);
   const filterBlockRef = useRef<HTMLDivElement>(null);
@@ -72,8 +71,6 @@ export function ShortlistBoard({ view }: { view: ShortlistView }) {
   const tFilter = useTranslations("finalists.filter");
   const tTier = useTranslations("tier");
   const tFinalists = useTranslations("finalists");
-  const format = useFormatter();
-
   const selected = selection
     ? (view.options.find((option) => option.id === selection.parentId) ?? null)
     : null;
@@ -251,7 +248,7 @@ export function ShortlistBoard({ view }: { view: ShortlistView }) {
                             : "border-transparent text-navy-600 hover:text-navy-900",
                         )}
                       >
-                        <TierMark tier={t.tier} className="size-4 shrink-0" />
+                        <span aria-hidden className="v2-final-tier-pixel" data-tier={t.tier} />
                         {/* The tier is the page's subject, so it is set a step
                           above the category filter under it - `text-h4`
                           against `text-coord`. That size difference is what
@@ -260,7 +257,7 @@ export function ShortlistBoard({ view }: { view: ShortlistView }) {
                         <span className="v2-tier-tab-copy contents">
                           <span className="text-h4">{tTier(t.tier)}</span>
                           <span className="v2-tier-total font-data text-caption tabular-nums text-navy-600" aria-label={tFinalists("index.finalists", { count })}>
-                            {format.number(count)}
+                            {tFinalists("index.finalists", { count })}
                           </span>
                         </span>
                       </button>
@@ -286,7 +283,7 @@ export function ShortlistBoard({ view }: { view: ShortlistView }) {
                 // width put "Layout" off the end of a 1440 screen with nothing
                 // to say it was there - on a desktop that is worse than the grid
                 // this replaced, which at least showed every category at once.
-                className="-mx-4 flex items-center gap-x-6 overflow-x-auto border-t border-navy-900/12 px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+                className="v2-final-filter-row -mx-4 flex items-center overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
               >
                 <li className="flex shrink-0">
                   <FilterCell
@@ -378,7 +375,8 @@ export function ShortlistBoard({ view }: { view: ShortlistView }) {
 
       {activeTier ? (
         <TierSection
-          key={activeTier.tier}
+          votingOpen={votingOpen}
+          key={`${activeTier.tier}:${selection?.parentId ?? ""}:${selection?.subId ?? ""}`}
           tier={activeTier}
           parents={activeTier.parents.filter(keep).map(narrow)}
           filterName={selectedSub?.name ?? selected?.name ?? null}
@@ -493,7 +491,7 @@ function FilterCell({
           // So the cell is a line of type. Chosen is blue with a rule under it,
           // the way a chosen thing is marked in print; hover only warms the
           // text. Nothing is filled and nothing is boxed.
-          "flex min-h-11 shrink-0 touch-manipulation items-center gap-2.5 whitespace-nowrap border-b-2 py-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700",
+          "v2-final-filter-chip flex min-h-11 shrink-0 touch-manipulation items-center whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700",
           active
             ? "border-blue-700 text-blue-700"
             : "border-transparent text-navy-600 hover:text-navy-900",
@@ -503,7 +501,7 @@ function FilterCell({
             and belongs on a group - a coordinate, a slate head - not on a
             control, where it was a second name for a category already spelled
             out beside it. */}
-        <ParentMark parentId={parentId} className="size-4 shrink-0" />
+                  <span aria-hidden className="v2-final-filter-pixel" style={{backgroundColor:parentId ? categoryArtwork[parentId]?.color ?? "#2123bc" : "#ccff00"}} />
         <span className="font-display text-coord uppercase">{name}</span>
         {/* The count trails, small and quiet. It led at `text-h4` on every one
             of eleven cells, which is what made the bar read as a dashboard. */}
@@ -621,10 +619,12 @@ function TierSection({
   parents,
   filterName,
   labels,
+  votingOpen,
 }: {
   tier: TierView;
   parents: ParentView[];
   filterName: string | null;
+  votingOpen: boolean;
   labels: {
     name: string;
     finalists: (count: number) => string;
@@ -635,6 +635,19 @@ function TierSection({
     noMatchBody: (category: string) => string;
   };
 }) {
+  const t = useTranslations("finalists.slate");
+  const [limit, setLimit] = useState(VISIBLE);
+  const [parentOptions, setParentOptions] = useState<Record<string, { expanded: boolean; groupId: string | null }>>({});
+  const optionsFor = (id: string) => parentOptions[id] ?? { expanded: false, groupId: null };
+  const updateOptions = (id: string, options: { expanded: boolean; groupId: string | null }) =>
+    setParentOptions((previous) => ({ ...previous, [id]: options }));
+  const available = (parent: ParentView) =>
+    parent.slates.find((slate) => slate.id === optionsFor(parent.id).groupId)?.finalists.length ?? parent.finalists.length;
+  const total = parents.reduce((sum, parent) => sum + available(parent), 0);
+  const shown = parents.reduce((sum, parent) => {
+    const count = available(parent);
+    return sum + (optionsFor(parent.id).expanded ? count : Math.min(count, limit));
+  }, 0);
   const shownFinalists = parents.reduce(
     (n, parent) => n + parent.finalistCount,
     0,
@@ -652,10 +665,11 @@ function TierSection({
          nameable subsection of a year's shortlist and a reader may reasonably
          share one. `scroll-mt` keeps an incoming deep link clear of the rail. */
       id={`tier-${tier.tier}`}
-      className="scroll-mt-28 border-t border-navy-900/12 bg-white text-navy-900 md:scroll-mt-32"
+      className="v2-layout-grid scroll-mt-28 border-t border-navy-900/12 bg-white text-navy-900 md:scroll-mt-32"
     >
       <div className="page-shell section-y">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3">
+        {votingOpen && <p className="v2-finalist-vote-note text-body-sm text-navy-600">{t("privateVotes")}</p>}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3 lg:sr-only">
           {/* The mark sits on the tier itself. It identifies, it does not rank:
               same size, weight and colour on all three, only the glyph
               differing. See `TierMark`. */}
@@ -682,10 +696,18 @@ function TierSection({
             }
           />
         ) : (
-          <div className="mt-12 space-y-16 lg:mt-14 lg:space-y-24">
+          <div className="v2-finalist-groups mt-12 space-y-16 lg:mt-14 lg:space-y-24">
             {parents.map((parent) => (
-              <ParentBand key={parent.id} parent={parent} />
+              <ParentBand key={parent.id} parent={parent} votingOpen={votingOpen}
+                limit={limit} options={optionsFor(parent.id)} onOptions={(options) => updateOptions(parent.id, options)} />
             ))}
+            <div className="v2-finalist-load-more flex flex-col items-start gap-3">
+              <p aria-live="polite" className="text-caption font-semibold uppercase text-navy-600">{t("showing", { shown, total })}</p>
+              {shown < total && <button type="button" onClick={() => setLimit((previous) => previous + VISIBLE)}
+                className="min-h-12 border border-navy-900 px-6 font-display text-coord font-bold uppercase text-navy-900 transition-colors hover:bg-navy-900 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2">
+                {t("loadMore")}
+              </button>}
+            </div>
           </div>
         )}
       </div>
@@ -693,19 +715,30 @@ function TierSection({
   );
 }
 
-function ParentBand({ parent }: { parent: ParentView }) {
+function ParentBand({ parent, votingOpen, limit, options, onOptions }: {
+  parent: ParentView;
+  votingOpen: boolean;
+  limit: number;
+  options: { expanded: boolean; groupId: string | null };
+  onOptions: (options: { expanded: boolean; groupId: string | null }) => void;
+}) {
   const tParent = useTranslations("finalists");
-  const [expanded, setExpanded] = useState(false);
+  const tFilter = useTranslations("finalists.filter");
+  const format = useFormatter();
+  const { expanded, groupId } = options;
+  const activeGroup = parent.slates.find(slate=>slate.id===groupId);
+  const finalists = activeGroup?.finalists ?? parent.finalists;
 
   // Disclosure sits on the parent now that its sub-categories are one list.
-  const overflow = parent.finalists.length - VISIBLE;
+  const overflow = finalists.length - limit;
   // Lead the preview with projects that have artwork. The complete group
   // retains its original order and neither view is sorted by vote count.
   const hasCover = (entry: FinalistView) => Boolean(entry.cover || designProjectCover(entry.slug));
-  const visible = expanded ? parent.finalists : [
-    ...parent.finalists.filter(hasCover),
-    ...parent.finalists.filter((entry) => !hasCover(entry)),
-  ].slice(0, VISIBLE);
+  const visible = expanded ? finalists : [
+    ...finalists.filter(hasCover),
+    ...finalists.filter((entry) => !hasCover(entry)),
+  ].slice(0, limit);
+  const preview = !expanded && limit === VISIBLE;
 
   return (
     <section data-parent={parent.id} className="v2-finalist-group" style={{
@@ -718,26 +751,30 @@ function ParentBand({ parent }: { parent: ParentView }) {
             {parent.name}
           </h3>
           <p className="mt-2 font-display text-coord uppercase text-navy-600">
-            {tParent("index.finalists", { count: parent.finalistCount })} ·{" "}
-            {tParent("index.slates", { count: parent.slates.length })}
+            {tParent("index.finalists", { count: finalists.length })} ·{" "}
+            {tParent("index.slates", { count: activeGroup ? 1 : parent.slates.length })}
           </p>
         </div>
-        {overflow > 0 && (
-          <button type="button" onClick={() => setExpanded((open) => !open)} aria-expanded={expanded}
+        {(overflow > 0 || expanded) && (
+          <button type="button" onClick={() => onOptions({ groupId, expanded: !expanded })} aria-expanded={expanded}
             aria-controls={`finalists-${parent.finalists[0]?.id}`}
             className="flex min-h-11 items-center gap-2 font-display text-coord uppercase underline-offset-4 hover:underline">
-            {expanded ? tParent("slate.showFewer") : tParent("slate.showAll", { count: parent.finalists.length })}
+            {expanded ? tParent("slate.showFewer") : tParent("slate.showAll", { count: finalists.length })}
             <ChevronDown aria-hidden className={cn("size-4", expanded && "rotate-180")} />
           </button>
         )}
       </div>
-      <ul id={`finalists-${parent.finalists[0]?.id}`} className={cn("grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3", !expanded && "v2-finalist-preview")} data-peek={!expanded && visible.length >= 4 ? "" : undefined} onScroll={(event) => {
+      {parent.slates.length > 1 && <div className="v2-final-group-pills" role="group" aria-label={parent.name}>
+        <button type="button" aria-pressed={!activeGroup} onClick={()=>onOptions({groupId:null, expanded:false})}>{tFilter("allGroups")} <span>{format.number(parent.finalists.length)}</span></button>
+        {parent.slates.map(slate=><button key={slate.id} type="button" aria-pressed={activeGroup?.id===slate.id} onClick={()=>onOptions({groupId:slate.id, expanded:false})}>{slate.name} <span>{format.number(slate.finalists.length)}</span></button>)}
+      </div>}
+      <ul id={`finalists-${parent.finalists[0]?.id}`} className={cn("grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3", preview && "v2-finalist-preview")} data-peek={preview && visible.length >= 4 ? "" : undefined} onScroll={(event) => {
         const list = event.currentTarget;
         list.toggleAttribute("data-preview-scrolled", Math.abs(list.scrollLeft) > 2);
       }}>
         {visible.map((finalist) => (
           <li key={finalist.id} className="min-w-0">
-            <FinalistCard finalist={finalist} />
+            <FinalistCard finalist={finalist} votingOpen={votingOpen} />
           </li>
         ))}
       </ul>
@@ -745,16 +782,17 @@ function ParentBand({ parent }: { parent: ParentView }) {
   );
 }
 
-function FinalistCard({ finalist }: { finalist: FinalistView }) {
+function FinalistCard({ finalist, votingOpen }: { finalist: FinalistView; votingOpen: boolean }) {
   const tProject = useTranslations("project");
   const tVote = useTranslations("vote");
+  const tCommon = useTranslations("common");
   const contentDir = finalist.contentLanguage === "ar" ? "rtl" : "ltr";
   const cover = designProjectCover(finalist.slug) ?? finalist.cover;
 
   return (
     <Link href={`/projects/${finalist.slug}`} data-sub={finalist.subId}
       className="group flex h-full min-w-0 flex-col bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">
-      <div className="relative aspect-[4/5] overflow-hidden bg-mist lg:aspect-[4/5.75]">
+      <div className="relative aspect-[4/5] overflow-hidden bg-mist">
         {cover ? (
           <Image src={cover} alt="" fill sizes="(min-width: 1024px) 24vw, (min-width: 640px) 42vw, 90vw"
             className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105" />
@@ -766,8 +804,11 @@ function FinalistCard({ finalist }: { finalist: FinalistView }) {
         <h4 className="text-h4 uppercase group-hover:underline"><bdi lang={finalist.contentLanguage} dir={contentDir}>{finalist.title}</bdi></h4>
         <p className="text-body-sm text-navy-600">{finalist.maker ? tProject("by", { name: finalist.maker }) : finalist.country} · {finalist.subName}</p>
         <p className="line-clamp-2 text-body-sm text-navy-600"><bdi lang={finalist.contentLanguage} dir={contentDir}>{finalist.description}</bdi></p>
-        <span className="v2-finalist-link mt-auto flex min-h-11 items-center justify-between gap-2 px-4 font-display text-coord uppercase text-white">
-          {tVote("votes", { count: finalist.votes })}
+        {finalist.votes !== null && !votingOpen && (
+          <p className="text-caption text-navy-600" data-public-finalist-vote-count>{tVote("votes", { count: finalist.votes })}</p>
+        )}
+        <span className="v2-finalist-link mt-auto flex min-h-12 items-center justify-center gap-2 px-4 font-display text-coord uppercase">
+          {votingOpen ? tVote("voteShort") : tCommon("viewDetails")}
           <ArrowRight aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
         </span>
       </div>

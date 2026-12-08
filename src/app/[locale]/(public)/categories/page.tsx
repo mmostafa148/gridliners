@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { CategoryGroups } from "@/components/marketing/category-groups";
-import { CategoryIndex } from "@/components/marketing/category-index";
+import { CategoryIndex, CategoryJumpNav } from "@/components/marketing/category-index";
 import { ClosingCta } from "@/components/marketing/closing-cta";
 import { HonoraryAwards } from "@/components/marketing/honorary-awards";
 import { DesignHero } from "@/components/marketing/design-hero";
@@ -73,12 +73,12 @@ export default async function CategoriesPage({
       {/* The four composition rules and the code key, together: the last rule
           is "additions must share your parent", and the key is how a reader
           tells which those are. */}
-      <CategoryIndex parents={orderedParents} subCategories={subCategories} />
-
-      <CategoryGroups
-        parents={orderedParents}
-        subCategories={subCategories}
-      />
+      <CategoryIndex />
+      <div className="v2-category-sections">
+        <CategoryJumpNav parents={orderedParents} subCategories={subCategories} />
+        <div className="v2-category-detail-spacer hidden lg:block" aria-hidden />
+        <CategoryGroups parents={orderedParents} subCategories={subCategories} />
+      </div>
 
       <HonoraryAwards options={honoraryOptions} />
 

@@ -1,7 +1,5 @@
 import { getTranslations } from "next-intl/server";
 
-import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
 
 /**
  * Voting is open.
@@ -51,31 +49,28 @@ import { Link } from "@/i18n/navigation";
 export async function VotingBanner() {
   const t = await getTranslations("finalists.voting");
   const rules = [
-    { title: t("juryTitle"), body: t("juryBody"), color: "text-blue-700" },
-    { title: t("medalsTitle"), body: t("medalsBody"), color: "text-[#b84a00]" },
-    { title: t("voteTitle"), body: t("how"), color: "text-campaign-purple" },
+    { title: t("juryTitle"), body: t("juryBody"), color: "#2123bc", ink: "#fff" },
+    { title: t("medalsTitle"), body: t("medalsBody"), color: "#ff6a00", ink: "#fff" },
+    { title: t("voteTitle"), body: t("how"), color: "#950298", ink: "#fff" },
   ];
 
   return (
     <section data-v2-band="voting" className="relative overflow-hidden bg-mist text-navy-900">
       <div className="v2-shell section-y relative">
-        <p className="font-display text-coord uppercase text-blue-700">
+        <p className="v2-index-kicker v2-section-kicker text-navy-900">
           {t("eyebrow")}
         </p>
 
-        <h2 className="mt-5 text-h1 text-balance uppercase">{t("title")}</h2>
+        <h2 className="mt-5 text-h1 uppercase">{t("title")}</h2>
         <ol className="mt-10 grid gap-4 md:grid-cols-3 lg:mt-16 lg:gap-8">
           {rules.map((rule, index) => (
-            <li key={rule.title} className="bg-white p-6 lg:min-h-64 lg:p-9">
-              <span aria-hidden className={`font-display text-h2 ${rule.color}`}>0{index + 1}</span>
+            <li key={rule.title} className="v2-voting-rule">
+              <span aria-hidden className="v2-voting-rule-index" style={{"--rule-tint":rule.color,color:rule.ink} as React.CSSProperties}>0{index + 1}</span>
               <h3 className="mt-5 text-h4 uppercase">{rule.title}</h3>
               <p className="mt-3 max-w-[42ch] text-body-sm text-navy-600">{rule.body}</p>
             </li>
           ))}
         </ol>
-        <Button asChild variant="outline" size="cta" className="mt-8 border-navy-900/35 bg-transparent text-navy-900 hover:bg-white">
-          <Link href="/jury-panel">{t("juryLink")}</Link>
-        </Button>
       </div>
     </section>
   );

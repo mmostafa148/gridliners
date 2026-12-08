@@ -1,6 +1,7 @@
 import { api } from "@/lib/api";
 import type { Cycle, Entry, ParentCategory, SubCategory, Tier } from "@/lib/api/types";
 import { TIERS } from "@/lib/api/types";
+import { phaseIndex } from "@/lib/cycle-phase";
 
 /**
  * The shortlist, assembled once.
@@ -176,9 +177,9 @@ export async function yearShortlist(year: number): Promise<YearShortlist | null>
   });
 
   const [votes, participants] = await Promise.all([
-    Promise.all(
+    phaseIndex(cycle.phase) > phaseIndex("voting") ? Promise.all(
       finalists.map(async (entry) => [entry.id, await api.votes.countForEntry(entry.id)] as const),
-    ),
+    ) : Promise.resolve([]),
     api.participants.list(),
   ]);
 

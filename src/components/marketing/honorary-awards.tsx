@@ -1,13 +1,3 @@
-import {
-  Building2,
-  Frame,
-  GraduationCap,
-  Leaf,
-  PenTool,
-  School,
-  Users,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import type { Locale } from "@/i18n/routing";
@@ -27,15 +17,6 @@ import type { HonoraryDesignationOption } from "@/lib/api/types";
  * gold, which on this site means current-or-awarded and is not free for
  * decoration.
  */
-const HONORARY_MARK: Record<string, LucideIcon> = {
-  student_of_the_year: GraduationCap,
-  designer_of_the_year: PenTool,
-  best_agency: Building2,
-  best_project: Frame,
-  best_university: School,
-  audience_award: Users,
-  sustainability_innovation: Leaf,
-};
 
 /**
  * The seven awards nobody enters.
@@ -87,35 +68,23 @@ export async function HonoraryAwards({
   return (
     <section data-v2-band="category-honorary" id="honorary" className="relative scroll-mt-28 overflow-hidden bg-navy-900 text-cream-100">
       <div className="v2-shell section-y relative">
-        <div className="grid gap-x-16 gap-y-10 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+        <div className="v2-honorary-heading grid gap-x-16 gap-y-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-6">
+            <p className="v2-index-kicker v2-section-kicker">{t("outsideLabel")}</p>
             <h2 className="text-h1 text-balance uppercase text-white">
               {t("title")}
             </h2>
-            {/* Stated once for the whole block. Repeated on seven rows it would
-                stop being a rule and become a texture. */}
-            <ul className="mt-8 flex flex-wrap gap-x-3 gap-y-2">
+          </div>
+            <ul className="flex flex-wrap gap-2 lg:col-span-6 lg:justify-end">
               {(["notEnterable", "notPaid", "chosen"] as const).map((key) => (
                 <li
                   key={key}
-                  className="border border-cream-200/30 px-3 py-1.5 font-display text-coord uppercase text-cream-100"
+                  className="bg-v2-cream px-4 py-3 font-sans text-[11px] font-bold uppercase text-navy-900"
                 >
                   {t(key)}
                 </li>
               ))}
             </ul>
-          </div>
-
-          {/* Both sentences together: what these are, then who they attach to.
-              Split across the two columns they read as two unrelated remarks. */}
-          <div className="lg:col-span-6 lg:col-start-7">
-            <p className="max-w-[52ch] text-body-md text-cream-200/80">
-              {t("body")}
-            </p>
-            <p className="mt-4 max-w-[52ch] text-body-md text-cream-200/80">
-              {t("scope")}
-            </p>
-          </div>
         </div>
 
         {/* The seven across, not down.
@@ -129,25 +98,16 @@ export async function HonoraryAwards({
 
             Seven across only at `xl`, where each item still has room for a name
             like Sustainability & Innovation; four, three and two below that. */}
-        <ul className="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {ordered.map((option) => {
-            const Mark = HONORARY_MARK[option.id] ?? Frame;
-            return (
-              <li key={option.id} className="min-h-32 bg-white p-5 text-navy-900 sm:min-h-40 sm:p-7 [&_p]:text-navy-900">
-                <Mark
-                  aria-hidden
-                  className="size-7 text-blue-400"
-                  strokeWidth={1.5}
-                />
-                {/* No coordinate and no figure, which is the whole point: an
-                    enterable row carries both, and the absence here says these
-                    are neither ranked in a group nor paid for. */}
-                <p className="mt-5 text-body-md text-cream-50">
-                  {option.name[locale]}
-                </p>
+        <ul className="v2-honorary-grid mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {ordered.map((option, index) => (
+              <li key={option.id} className="v2-honorary-tile">
+                <span aria-hidden>{String(index+1).padStart(2,"0")}</span>
+                <p>{option.name[locale]}</p>
               </li>
-            );
-          })}
+          ))}
+          <li className="v2-honorary-explanation text-body-sm text-white/85">
+            <p>{t("body")}</p><p className="mt-3">{t("scope")}</p>
+          </li>
         </ul>
       </div>
     </section>

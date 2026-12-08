@@ -77,11 +77,11 @@ export async function SiteFrame({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className="flex min-h-dvh flex-col"
+      className="site-frame flex min-h-dvh flex-col"
       style={
         {
           "--announce-h": announceH,
-          "--chrome-h": `calc(${announceH} + 4.5rem)`,
+          "--chrome-h": `calc(${announceH} + var(--rail-height, 4.5rem))`,
         } as React.CSSProperties
       }
     >

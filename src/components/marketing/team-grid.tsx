@@ -2,13 +2,9 @@ import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { PixelMosaic } from "@/components/brand/pixel-mosaic";
-import {
-  InstagramIcon,
-  LinkedInIcon,
-} from "@/components/brand/social-icons";
 import type { Locale } from "@/i18n/routing";
 import type { TeamMember } from "@/lib/api/types";
-import { cn } from "@/lib/utils";
+import { V2Kicker } from "@/components/marketing/v2-kicker";
 
 /**
  * Who runs it: the team, as people.
@@ -49,7 +45,7 @@ export async function TeamGrid({ members }: { members: TeamMember[] }) {
     <section data-v2-band="team" className="bg-mist text-navy-900">
       <div className="v2-shell section-y">
         <div className="grid gap-x-16 gap-y-6 lg:grid-cols-12 lg:items-end">
-          <h2 className="text-h1 text-balance lg:col-span-5">{t("title")}</h2>
+          <div className="lg:col-span-5"><V2Kicker name="team" /><h2 className="text-h1 uppercase">{t("title")}</h2></div>
           <p className="max-w-[46ch] text-body-md text-navy-600 lg:col-span-5 lg:col-start-7">
             {t("description")}
           </p>
@@ -61,16 +57,16 @@ export async function TeamGrid({ members }: { members: TeamMember[] }) {
               key={member.id}
               // The middle column of each row of three sits half a frame low.
               // A vertical offset, so it mirrors without a second rule.
-              className="lg:[&:nth-child(3n+2)]:mt-16"
+              className="v2-team-card group lg:[&:nth-child(3n+2)]:mt-16"
             >
-              <div className="relative aspect-[4/5] overflow-hidden bg-navy-950">
+              <div className="relative aspect-[533.333/640] overflow-hidden bg-navy-950">
                 {member.photoUrl ? (
                   <Image
                     src={member.photoUrl}
                     alt=""
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 30vw"
-                    className="object-cover object-top"
+                    className="object-cover object-top grayscale transition-[filter] duration-500 group-hover:grayscale-0 group-focus-within:grayscale-0 motion-reduce:transition-none"
                   />
                 ) : (
                   // Sparse and fine, not dense and coarse. At 0.85 across a
@@ -90,45 +86,16 @@ export async function TeamGrid({ members }: { members: TeamMember[] }) {
                 )}
               </div>
 
-              <h3 className="mt-6 text-h2 text-balance">
+              <h3 className="mt-6 text-[clamp(1rem,1.1458vw,1.375rem)] font-display font-bold uppercase">
                 {member.name[locale]}
               </h3>
-              <p className="mt-2 font-display text-coord uppercase text-blue-700">
+              <p className="mt-2 font-sans text-xs font-bold tracking-wider uppercase text-blue-700">
                 {member.role[locale]}
               </p>
-              <p className="mt-4 max-w-[34ch] text-body-sm text-navy-600">
+              <p className="mt-3 text-body-sm text-navy-600">
                 {member.bio[locale]}
               </p>
 
-              <ul className="mt-5 flex items-center gap-2">
-                {(
-                  [
-                    ["linkedin", "LinkedIn", LinkedInIcon],
-                    ["instagram", "Instagram", InstagramIcon],
-                  ] as const
-                ).map(([key, network, Icon]) =>
-                  member.links[key] ? (
-                    <li key={key}>
-                      <a
-                        href={member.links[key]!}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={t("socialLabel", {
-                          name: member.name[locale],
-                          network,
-                        })}
-                        className={cn(
-                          "flex size-9 items-center justify-center border border-navy-900/20 text-navy-700 transition-colors",
-                          "hover:border-navy-900 hover:bg-navy-900 hover:text-cream-100",
-                          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-900",
-                        )}
-                      >
-                        <Icon className="size-4" />
-                      </a>
-                    </li>
-                  ) : null,
-                )}
-              </ul>
             </li>
           ))}
         </ul>

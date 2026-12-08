@@ -1,4 +1,4 @@
-import { Film, FileText, Images, Square } from "lucide-react";
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { V2Kicker } from "@/components/marketing/v2-kicker";
 
@@ -39,10 +39,10 @@ import { V2Kicker } from "@/components/marketing/v2-kicker";
  */
 
 const PREPARE = [
-  { key: "cover", Icon: Square },
-  { key: "gallery", Icon: Images },
-  { key: "documents", Icon: FileText },
-  { key: "video", Icon: Film },
+  { key: "cover", color: "#2123bc" },
+  { key: "gallery", color: "#ff6a00" },
+  { key: "documents", color: "#950298" },
+  { key: "video", color: "#0a1a3c" },
 ] as const;
 
 const BENEFITS = ["benefit1", "benefit2", "benefit3", "benefit4"] as const;
@@ -56,12 +56,8 @@ export async function SubmissionGuidelines() {
       <div className="v2-shell section-y">
         <V2Kicker name="beforeEntry" />
         <h2 className="text-h1 uppercase">{t("title")}</h2>
-        <p className="mt-5 max-w-2xl text-body-md text-navy-600">
-          {t("description")}
-        </p>
-
         <ul className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
-          {PREPARE.map(({ key, Icon }, index) => (
+          {PREPARE.map(({ key, color }) => (
             <li key={key}>
               {/* The mark sits on a square of its own ground, one shade off the
                   section. It gives four small glyphs on a large dark field
@@ -69,10 +65,10 @@ export async function SubmissionGuidelines() {
                   doing badly. */}
               <span
                 aria-hidden
-                className="flex h-20 w-28 items-center justify-center text-white lg:h-28 lg:w-40"
-                style={{ backgroundColor: ["var(--color-blue-700)", "#b84a00", "#950298", "var(--color-navy-900)"][index] }}
+                className="v2-ready-icon relative grid place-items-center"
+                style={{ "--ready-color": color } as React.CSSProperties}
               >
-                <Icon className="size-7 text-cream-100" strokeWidth={1.5} />
+                <Image src={`/media/v2/ready-${key}.svg`} alt="" width={64} height={64} unoptimized />
               </span>
               <h3 className="mt-5 min-h-[1.4em] text-h4 uppercase">
                 {t(`${key}.title`)}
@@ -96,8 +92,8 @@ export async function SubmissionGuidelines() {
               stopped at the halfway line and left the other half of a
               full-width section empty under them. */}
           <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {BENEFITS.map((key) => (
-              <li key={key} className="min-h-44 bg-white p-6 text-navy-900 lg:min-h-72 lg:p-9">
+            {BENEFITS.map((key, index) => (
+              <li key={key} className="min-h-44 bg-[#162546] p-6 text-white lg:min-h-72 lg:p-9">
                 {/* The identity's square rather than a second icon set: these
                     are claims, not things you go and find, and four more
                     glyphs directly under four glyphs would read as one list of
@@ -105,8 +101,8 @@ export async function SubmissionGuidelines() {
                     starts on the column's own edge. */}
                 <span
                   aria-hidden
-                  className="block size-2 bg-campaign-lime"
-                />
+                  className="block font-sans text-xs font-bold tracking-wide text-campaign-lime"
+                >{String(index + 1).padStart(2, "0")}</span>
                 {/* A two-line floor, so four claims put their prose on the
                     same baseline whether the title wraps or not. "Scores with
                     criteria attached" wraps at this measure and the other
@@ -115,7 +111,7 @@ export async function SubmissionGuidelines() {
                 <h3 className="mt-5 text-h4 uppercase">
                   {t(`${key}.title`)}
                 </h3>
-                <p className="mt-3 max-w-[34ch] text-body-sm text-navy-600">
+                <p className="mt-3 max-w-[34ch] text-body-sm text-white/75">
                   {t(`${key}.body`)}
                 </p>
               </li>

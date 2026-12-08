@@ -101,6 +101,7 @@
     "newsletterLead": "Entry windows, jury announcements and results. A few times a year, nothing else.",
     "emailLabel": "Email address",
     "emailPlaceholder": "you@studio.com",
+    "designEmailPlaceholder": "Your email address",
     "subscribe": "Subscribe",
     "subscribeDone": "You are on the list.",
     "subscribeInvalid": "That address does not look right.",
@@ -232,6 +233,7 @@
   },
   "vote": {
     "voteNow": "Vote for this project",
+    "voteShort": "Vote",
     "votes": "{count, plural, =0 {No votes} one {# vote} other {# votes}}",
     "votingClosed": "Voting has closed",
     "votingNotOpen": "Voting has not opened yet",
@@ -533,6 +535,10 @@
       "link": "All news",
       "read": "Read",
       "interviews": "Interviews",
+      "allStories": "All stories",
+      "events": "Events",
+      "announcements": "Announcements",
+      "filterStories": "Filter stories",
       "whatsOn": "What's on",
       "venueTba": "Venue to be announced",
       "prev": "Previous stories",
@@ -542,6 +548,7 @@
       "title": "Who judges what",
       "description": "Jurors are assigned by category and score every verified entry against published criteria.",
       "link": "The full panel",
+      "viewProfile": "View profile",
       "prev": "Previous jurors",
       "next": "More jurors"
     },
@@ -607,6 +614,7 @@
       "title": "Tiers and fees",
       "description": "You declare a tier when you enter and it is verified before judging opens. Entries are only ever ranked against others in the same tier.",
       "proofsLabel": "What you provide",
+      "proofSummary": "Proofs go only to the awards team and are deleted after the retention period.",
       "priceLabel": "Entry from",
       "note": "Proofs reach the awards team and nobody else. They are never shown to the jury, never published, and they are deleted after the retention period."
     },
@@ -615,21 +623,28 @@
       "description": "One price per entry, set by your tier and the window you submit in. The price is per entry, not per person, and it is fixed at checkout.",
       "tierColumn": "Tier",
       "now": "Open now",
-      "closedNote": "Submissions for this cycle have closed. These are the windows it ran on.",
+      "closedNote": "Submissions for this cycle have closed.",
       "addOnsTitle": "Additional sub-categories",
       "addOnsBody": "The price above covers one sub-category. The same project can be entered in more sub-categories under the same parent category, each with its own fee.",
-      "addOnsRange": "{min} to {max} each"
+      "addOnsRange": "{min} to {max} each",
+      "andFees": "and fees"
     },
     "fees": {
       "title": "Discounts and fees",
-      "loyaltyTitle": "Loyalty",
+      "loyaltyTitle": "Loyalty discounts, per cycle",
       "loyaltyBody": "The more you enter in one cycle, the less each entry costs. The discount is worked out at checkout and counts entries that reached Submitted.",
       "promoTitle": "Promo codes",
       "promoBody": "A code is entered at checkout and reserved when you pay. One that is out of date, fully used, or issued to somebody else is refused with the reason.",
       "refundTitle": "Refunds",
+      "refundHeadline": "Fees are final once paid",
+      "tierProof": {
+        "students": "Student ID and university",
+        "freelancers": "Portfolio or freelance licence",
+        "corporate": "Company name and trade licence"
+      },
       "refund1": "Entry fees are final once an entry is submitted and paid.",
-      "refund2": "Drafts cost nothing. Abandon one at any point.",
-      "refund3": "Refunds are issued for duplicate charges, payment errors, or a cycle we cancel.",
+      "refund2": "Drafts are free.",
+      "refund3": "Refunds are issued only for duplicate charges, payment errors, or a cancelled cycle.",
       "refund4": "Not being shortlisted, having an entry moved to another category, and tier corrections do not qualify.",
       "termsLink": "Read the full terms"
     },
@@ -680,6 +695,9 @@
       "description": "From entry to award, this is the route every project takes, and when each part of it opens.",
       "note": "Gridliners administers these dates. Any of them can change before its window closes.",
       "now": "Now",
+      "done": "Done",
+      "next": "Next",
+      "beforeEntries": "Before entries open",
       "opens": "Opens",
       "body": {
         "configuration": "Categories, criteria and fees are set and published before anything opens.",
@@ -734,6 +752,7 @@
     },
     "ceremony": {
       "title": "The ceremony",
+      "kicker": "Every cycle closes on stage",
       "description": "Every cycle closes with a ceremony, held in a different city in the region. Winners collect their award in person and the work goes up on the wall.",
       "photoAlt": "The {year} Gridliners ceremony in {city}",
       "venueTba": "Venue to be announced"
@@ -784,6 +803,7 @@
     },
     "honorary": {
       "title": "Honorary designations",
+      "outsideLabel": "Outside the ranking",
       "body": "Seven awards that no one enters. The jury and the awards team choose them, and they carry no fee and no submission.",
       "notEnterable": "Not enterable",
       "notPaid": "Never paid",
@@ -828,6 +848,9 @@
     },
     "fairness": {
       "title": "Judged through the same frame",
+      "publishedTitle": "Published with the results",
+      "belowThreshold": "Below threshold: not shortlisted",
+      "meetsThreshold": "Meets threshold: shortlisted, maker becomes a Cadet",
       "body": "Students, freelancers and companies are kept fully separate. An entry is only ever compared with entries in its own tier, so no one is measured against a studio with a different budget or a different decade of practice.",
       "note": "The three are equal in every way but the pool they sit in. Each has its own shortlist threshold because each is measured inside itself, not against the others.",
       "thresholdLabel": "Shortlist threshold",
@@ -867,7 +890,7 @@
     },
     "header": {
       "title": "Finalists",
-      "lead": "Every project here cleared its own tier's jury threshold and stands in a group, which is what the public votes inside. Vote counts are shown, but nothing is sorted by them: no standing exists until voting closes and the results are reviewed."
+      "lead": "Every project here cleared its tier’s jury threshold and sits in a group. The public votes inside those groups."
     },
     "event": {
       "title": "The ceremony",
@@ -900,6 +923,7 @@
     "filter": {
       "label": "Filter by category",
       "all": "All categories",
+      "allGroups": "All groups",
       "allOf": "All {category}"
     },
     "tier": {
@@ -916,7 +940,10 @@
     "slate": {
       "contenders": "{count, plural, one {# finalist} other {# finalists}}",
       "showAll": "Show all {count}",
-      "showFewer": "Show fewer"
+      "showFewer": "Show fewer",
+      "showing": "Showing {shown} of {total} finalists",
+      "loadMore": "Load more",
+      "privateVotes": "Vote counts stay hidden until voting closes. The list is not sorted by votes, and no standing exists until results are reviewed."
     },
     "closing": {
       "title": "The next shortlist is still open",
@@ -939,8 +966,11 @@
   },
   "winners": {
     "title": "Winners",
+    "heroLead": "Medals are decided inside each group, one sub-category per tier. These are the projects that took them in {year}.",
     "lead": "Gold, Silver and Bronze are decided inside each group - one sub-category judged in one tier. Honorary designations are chosen by the jury and sit outside that count.",
     "tierCount": "{medals, plural, =0 {No medals} one {# medal} other {# medals}} · {groups, plural, =0 {no groups} one {# group} other {# groups}}",
+    "medalCount": "{count, plural, one {# medal} other {# medals}}",
+    "medalNotAwarded": "No {medal} awarded in this group",
     "by": "By {name}",
     "votes": "{count, plural, =0 {No votes} one {# vote} other {# votes}}",
     "level": {
@@ -996,6 +1026,9 @@
     "latest": "Latest news",
     "archiveTitle": "Every post, by topic",
     "readMore": "Read the story",
+    "readShort": "Read",
+    "saveTheDate": "Save the date",
+    "interviewLabel": "Interview",
     "filterCategory": "Category",
     "all": "All",
     "results": "{count} posts",

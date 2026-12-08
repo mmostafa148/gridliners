@@ -121,7 +121,7 @@ export async function PublicFooter() {
           It carries the footer's opening air now that the ask band above it is
           gone, on the same `--section-y` every section on the page uses. */}
       <div className="page-shell pt-[var(--section-y)]">
-        <div className="grid gap-px bg-cream-200/15 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+        <div className="v2-footer-columns grid gap-px bg-cream-200/15 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div className="flex flex-col gap-7 bg-navy-900 py-10 md:col-span-2 lg:col-span-1 lg:pe-10">
             <div>
               <Link
@@ -194,9 +194,9 @@ export async function PublicFooter() {
         </div>
       </div>
 
-      <div className="page-shell mt-4 border-t border-cream-200/15">
+      <div className="v2-footer-legal page-shell mt-4 border-t border-cream-200/15">
         <div className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-display text-coord uppercase text-cream-200/60">
+          <div className="v2-footer-legal-links flex flex-wrap items-center gap-x-6 gap-y-2 font-display text-coord uppercase text-cream-200/60">
             <p>{tFooter("rights", { year: 2026 })}</p>
             <Link
               href="/terms"

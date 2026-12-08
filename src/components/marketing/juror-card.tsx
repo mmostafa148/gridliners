@@ -1,18 +1,12 @@
 import Image from "next/image";
 
-import {
-  BehanceIcon,
-  InstagramIcon,
-  LinkedInIcon,
-  XMarkIcon,
-  YouTubeIcon,
-} from "@/components/brand/social-icons";
 import type { Locale } from "@/i18n/routing";
 import type { Juror } from "@/lib/api/types";
 import { languageName } from "@/lib/display-names";
 import { cn } from "@/lib/utils";
 import { CompositionPixels } from "@/components/brand/composition-pixels";
 import { jurorPixels, jurorPortrait } from "@/lib/website-v2-jury";
+import { categoryArtwork } from "@/lib/website-v2-categories";
 
 /**
  * A juror, published as a scope.
@@ -41,17 +35,6 @@ import { jurorPixels, jurorPortrait } from "@/lib/website-v2-jury";
  * exactly those parents in words a few lines below. What was two spellings of
  * one fact is now one.
  */
-const SOCIAL_ICON: Record<
-  string,
-  (props: React.SVGProps<SVGSVGElement>) => React.JSX.Element
-> = {
-  instagram: InstagramIcon,
-  linkedin: LinkedInIcon,
-  x: XMarkIcon,
-  behance: BehanceIcon,
-  youtube: YouTubeIcon,
-};
-
 export function JurorCard({
   juror,
   locale,
@@ -74,6 +57,9 @@ export function JurorCard({
   className?: string;
 }) {
   const name = juror.name[locale];
+  const title = juror.title[locale].split(/[,،]\s*/);
+  const location = title.length > 1 ? title.pop() : undefined;
+  const credit = [title.join(locale === "ar" ? "، " : ", "), juror.company[locale], location].filter(Boolean).join(" · ");
 
   return (
     <article
@@ -97,83 +83,44 @@ export function JurorCard({
           className="pointer-events-none absolute inset-0" />
 
       </div>
-
       <div className="v2-juror-copy">
-      <h3 className="mt-5 text-h4">{name}</h3>
-      <p className="mt-1 text-body-sm text-navy-600">{juror.title[locale]}</p>
-      <p className="font-display text-coord uppercase text-navy-900">
-        {juror.company[locale]}
-      </p>
-
-      <p className="mt-4 max-w-[42ch] text-body-sm text-navy-600">
-        {juror.bio[locale]}
-      </p>
-
-      {/* mt-auto, so the scope line lands on one baseline across the row
-          however many lines a name or a bio takes above it. */}
-      <div className="mt-auto pt-6">
-        {/* Languages only. The country code used to sit beside them and read
-            as a third language: "READS EN AR LB" is a list of three, and LB is
-            not a language. Every title already carries the city, so the code
-            was saying nothing the card did not already say. */}
-        {/* No rule over this block. Cards in a row stretch to the tallest, and
-            the scope sits at the bottom of each — but three of six jurors carry
-            a social row and three do not, so the blocks end at different
-            heights. A rule made that difference look like a broken alignment;
-            without one the same variation reads as ordinary text flow. The card
-            keeps exactly one rule, its own top edge, and those do align. */}
-        <dl className="font-display text-coord uppercase text-navy-600">
-          {/* Named, not just coded. The plates on the portrait carry the codes,
-              which are compact and visual; this is the same fact in words, so a
-              reader meeting the panel first is never shown bare jargon. */}
-          {scopeNames.length ? (
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-              <dt>{labels.scope}</dt>
-              <dd className="text-navy-900">{scopeNames.join(" · ")}</dd>
-            </div>
-          ) : null}
-          <div className="mt-2 flex items-baseline gap-2">
-            <dt>{labels.languages}</dt>
-            {/* Named, not coded. "EN · AR" was a pair of abbreviations a
-                reader had to expand, and which language a juror can read an
-                entry in is a fact about what this panel can judge (§3.8), not a
-                label. Resolved through `Intl.DisplayNames`, so Arabic reads
-                "الإنجليزية · العربية" without a second table. */}
-            <dd className="font-data tabular-nums text-navy-900">
-              {juror.languages.map((l) => languageName(l, locale)).join(" · ")}
+        <h3 className="text-h4 uppercase">{name}</h3>
+        <p className="mt-2 text-body-sm text-white/80">{credit}</p>
+        {scopeNames.length > 0 && (
+          <dl className="mt-5">
+            <dt className="sr-only">{labels.scope}</dt>
+            <dd className="flex flex-wrap gap-2">
+              {scopeNames.map((scope, index) => (
+                <span key={scope} className="inline-flex items-center gap-2 border border-white/20 px-2.5 py-1.5 text-xs font-semibold uppercase">
+                  <i aria-hidden className="size-2 shrink-0" style={{ backgroundColor: categoryArtwork[juror.assignedParentCategoryIds[index]]?.color ?? "#ccff00" }} />
+                  {scope}
+                </span>
+              ))}
             </dd>
-          </div>
-        </dl>
-
-        {/* Three of six jurors carry a handle, so the row has to read as
-            complete when it is empty rather than leaving a gap under the card. */}
-        {juror.socials.length ? (
-          <ul className="mt-4 flex flex-wrap items-center gap-2">
-            {juror.socials.map((social) => {
-              const Icon = SOCIAL_ICON[social.platform];
-              return (
-                <li key={social.platform}>
-                  <a
-                    href={social.url}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    aria-label={labels.social(name, social.platform)}
-                    className="grid size-9 place-items-center border border-navy-900/20 text-navy-900 transition-colors hover:border-navy-900 hover:bg-navy-950 hover:text-cream-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-                  >
-                    {Icon ? (
-                      <Icon className="size-4" aria-hidden />
-                    ) : (
-                      <span aria-hidden className="font-display text-coord uppercase">
-                        {social.platform.slice(0, 2)}
-                      </span>
-                    )}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        ) : null}
-      </div>
+          </dl>
+        )}
+        <p className="mt-5 max-w-[42ch] text-body-sm text-white/75">{juror.bio[locale]}</p>
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-4 pt-6">
+          <dl className="font-sans text-coord uppercase text-campaign-lime">
+            <div className="flex flex-wrap items-baseline gap-2">
+              <dt>{labels.languages}</dt>
+              <dd className="font-semibold">{juror.languages.map((l) => languageName(l, locale)).join(" · ")}</dd>
+            </div>
+          </dl>
+          {juror.socials.length > 0 && (
+            <ul className="flex flex-wrap items-center gap-2">
+              {juror.socials.map((social) => (
+                  <li key={social.platform}>
+                    <a href={social.url} target="_blank" rel="noreferrer noopener"
+                      aria-label={labels.social(name, social.platform)}
+                      className="inline-flex min-h-9 items-center gap-1.5 px-2 text-xs font-semibold uppercase text-white transition-colors hover:text-campaign-lime focus-visible:outline-2">
+                      <span>{social.platform}</span><span aria-hidden>↗</span>
+                    </a>
+                  </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </article>
   );

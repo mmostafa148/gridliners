@@ -1,4 +1,3 @@
-import { ArrowRight } from "lucide-react";
 import { V2Kicker } from "@/components/marketing/v2-kicker";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
@@ -14,13 +13,13 @@ const BLOCKS = [
     key: "howToEnter",
     href: "/how-to-enter",
     photo: "/media/v2/hero-enter.webp",
-    ground: "bg-blue-700 text-cream-100",
+    ground: "bg-blue-700 text-white",
   },
   {
     key: "categories",
     href: "/categories",
     photo: "/media/v2/hero-categories.webp",
-    ground: "bg-navy-900 text-cream-100",
+    ground: "bg-navy-900 text-white",
   },
   {
     key: "winners",
@@ -29,7 +28,7 @@ const BLOCKS = [
     // campaign-purple takes cream, not navy. Navy on it is 2.23:1; cream
     // clears 7:1. The panel's ink follows the ground it sits on, which is why
     // this block reads light where the cream one it replaced read dark.
-    ground: "bg-campaign-purple text-cream-100",
+    ground: "bg-campaign-purple text-white",
   },
 ] as const;
 
@@ -60,7 +59,7 @@ export async function QuickNavigate() {
                     sizes="(max-width: 768px) 100vw, 33vw"
                     className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
                   />
-                  <span aria-hidden className={cn("absolute start-0 top-0 z-10 grid size-12 place-items-center font-display text-lg font-bold", block.ground)}>
+                  <span aria-hidden className={cn("v2-path-index absolute start-0 top-0 z-10 grid place-items-center font-display font-bold", block.ground)}>
                     {String(index + 1).padStart(2, "0")}
                   </span>
 
@@ -69,23 +68,19 @@ export async function QuickNavigate() {
 
                 {/* The panel. Solid in both states, so the type holds one
                     contrast whatever the photograph behind the field is doing. */}
-                <div className={cn("flex-1 p-7 sm:p-8", block.ground)}>
-                  <h3 className="font-display text-[clamp(1.375rem,1.9vw,1.875rem)] uppercase leading-[1.05]">
+                <div className={cn("v2-path-panel flex-1 p-7 sm:p-8", block.ground)}>
+                  <h3 className="font-display text-[clamp(1.375rem,1.5625vw,1.875rem)] font-bold uppercase leading-[1.05]">
                     {t(`${block.key}.label`)}
                   </h3>
                   <div
                     className={cn(
-                      "mt-6 flex items-end justify-between gap-6 border-t pt-5",
+                      "mt-5 flex items-start justify-between gap-6",
                     )}
                   >
-                    <p className="max-w-[24ch] text-body-sm opacity-80">
+                    <p className="max-w-[300px] text-body-sm opacity-85">
                       {t(`${block.key}.body`)}
                     </p>
-                    <ArrowRight
-                      className="size-6 shrink-0 transition-transform duration-300 group-hover:translate-x-1.5 rtl:-scale-x-100"
-                      strokeWidth={1.5}
-                      aria-hidden
-                    />
+                    <span className="v2-path-arrow shrink-0"><Image src="/media/v2/path-arrow.svg" alt="" width={22} height={22} unoptimized className="rtl:-scale-x-100" /></span>
                   </div>
                 </div>
               </Link>

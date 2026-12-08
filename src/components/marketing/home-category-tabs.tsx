@@ -17,10 +17,18 @@ export function HomeCategoryTabs({ categories, linkLabel }: { categories: Catego
         const art = categoryArtwork[id];
         const active = selected === id;
         return (
-          <li key={id} className="v2-category-item relative min-w-0 overflow-hidden" data-active={active} style={{
+          <li key={id} className="v2-category-item relative min-w-0 overflow-hidden" data-active={active} onPointerEnter={(event)=>{
+            if(event.pointerType==="mouse" && window.matchMedia("(min-width: 1024px) and (hover: hover)").matches) setSelected(id);
+          }} style={{
             "--category-tint": art?.color ?? "var(--color-navy-900)",
             "--category-ink": art?.ink ?? "white",
           } as React.CSSProperties}>
+            {!active && art && (
+              <div aria-hidden className="v2-category-preview absolute inset-0 hidden lg:block">
+                <Image src={`/media/v2/${id === "visual-identity" ? "home-category-identity" : art.image}.webp`} alt="" fill sizes="(min-width: 1024px) 10vw, 1px" className="object-cover" style={{ objectPosition: id === "packaging" || id === "photography" ? "23% center" : "center" }} />
+                <div className="absolute inset-0 bg-[var(--category-tint)] opacity-[.88]" />
+              </div>
+            )}
             <button
               type="button"
               aria-label={title}

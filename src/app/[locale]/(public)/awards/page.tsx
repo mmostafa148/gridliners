@@ -9,7 +9,7 @@ import {
 import { AboutStory } from "@/components/marketing/about-story";
 import { AwardLevels } from "@/components/marketing/award-levels";
 import { CategoryGroups } from "@/components/marketing/category-groups";
-import { CategoryIndex } from "@/components/marketing/category-index";
+import { CategoryIndex, CategoryJumpNav } from "@/components/marketing/category-index";
 import { ClosingCta } from "@/components/marketing/closing-cta";
 import { CycleRoute } from "@/components/marketing/cycle-route";
 import { EntryCost } from "@/components/marketing/entry-cost";
@@ -146,8 +146,11 @@ export default async function AwardsHubPage({
       <CycleRoute cycle={cycle} />
 
       {/* Branch 3: Categories, exactly as `/categories` builds them. */}
-      <CategoryIndex parents={parents} subCategories={subCategories} />
-      <CategoryGroups parents={parents} subCategories={subCategories} />
+      <CategoryIndex />
+      <div className="v2-category-sections">
+        <CategoryJumpNav parents={parents} subCategories={subCategories} />
+        <CategoryGroups parents={parents} subCategories={subCategories} />
+      </div>
 
       {/* Branch 4: Fees & Deadlines, as `/how-to-enter` builds them. */}
       <EntryCost

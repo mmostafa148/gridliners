@@ -2,6 +2,7 @@ import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ProjectPlaceholder } from "@/components/shared/project-placeholder";
+import { CompositionPixels } from "@/components/brand/composition-pixels";
 import type { Locale } from "@/i18n/routing";
 import type { HonoraryDesignation, HonoraryDesignationOption } from "@/lib/api/types";
 
@@ -36,7 +37,7 @@ export async function HonoraryStrip({ designations, options }: {
           </div>
           <p className="max-w-[52ch] text-body-md text-navy-700">{t("lead")}</p>
         </div>
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+        <ul className="v2-special-awards grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {ordered.map((designation) => (
             <li key={designation.id}>
               <article data-honorary={designation.type} className="flex h-full flex-col bg-white">
@@ -47,8 +48,9 @@ export async function HonoraryStrip({ designations, options }: {
                   ) : (
                     <ProjectPlaceholder slug={designation.id} title={designation.subject.name} parentId="" className="absolute inset-0 -z-10" />
                   )}
-                  <div className="v2-medal absolute inset-s-0 bottom-0 w-[78%] bg-[#d2a547] pt-7">
-                    <p className="px-4 pb-3 text-xs font-bold tracking-wide text-navy-900">
+                  <CompositionPixels layers={[[0,320,256,64,"#d4a64a"],[256,320,64,64,"#d4a64a"],[128,256,64,64,"#d4a64a"],[0,256,64,64,"#d4a64a"],[320,320,64,64,"#d4a64a"],[64,256,64,64,"#d4a64a"],[192,256,64,64,"#cfc3b0"]]} referenceWidth={512} referenceHeight={384} className="pointer-events-none absolute inset-0" />
+                  <div className="v2-honorary-medal-label absolute bottom-0 start-0 flex items-center">
+                    <p className="text-xs font-bold tracking-wide uppercase text-navy-900">
                       {taxonomy.get(designation.type)?.name[locale] ?? designation.type}
                     </p>
                   </div>

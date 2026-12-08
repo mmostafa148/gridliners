@@ -53,7 +53,7 @@ export interface FinalistView {
    *  country (§1.3 `[map-update]`, 2026-08-25). */
   country: string;
   /** The aggregate. Never a rank, and never the order. */
-  votes: number;
+  votes: number | null;
   maker: string | null;
   /** As submitted, never translated (§3.8). The page had been throwing this
    *  away, which left a finalist as a title and a number. */
@@ -158,7 +158,7 @@ export function toShortlistView(
           subName: slate.subCategory.name[locale],
           parentId: group.parent.id,
           country: countryName(entry.country, locale),
-          votes: shortlist.votesByEntry.get(entry.id) ?? 0,
+          votes: shortlist.votesByEntry.get(entry.id) ?? null,
           maker: shortlist.makerByEntry.get(entry.id) ?? null,
           description: entry.description,
           cover: coverOf(entry),
@@ -176,7 +176,7 @@ export function toShortlistView(
           subName: slate.subCategory.name[locale],
           parentId: group.parent.id,
           country: countryName(entry.country, locale),
-          votes: shortlist.votesByEntry.get(entry.id) ?? 0,
+          votes: shortlist.votesByEntry.get(entry.id) ?? null,
           maker: shortlist.makerByEntry.get(entry.id) ?? null,
           description: entry.description,
           cover: coverOf(entry),

@@ -74,7 +74,7 @@ export async function FinalistsYear({ shortlist }: { shortlist: YearShortlist })
       {/* Three tier sections, always all three, in the model's own tier order,
           with the category filter across them. Resolved on the server and
           handed over as plain data - see `lib/finalists-view.ts`. */}
-      <ShortlistBoard view={toShortlistView(shortlist, locale)} />
+      <ShortlistBoard view={toShortlistView(shortlist, locale)} votingOpen={votingOpen} />
 
       {/* The phase, never a date, and only on the year the phase belongs to.
           An archived year is closed however its stored window reads.

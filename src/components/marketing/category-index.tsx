@@ -3,6 +3,7 @@ import { V2Kicker } from "@/components/marketing/v2-kicker";
 
 import type { Locale } from "@/i18n/routing";
 import type { ParentCategory, SubCategory } from "@/lib/api/types";
+import { categoryArtwork } from "@/lib/website-v2-categories";
 
 /**
  * How an entry is composed, and the key to reading the page under it.
@@ -28,21 +29,8 @@ import type { ParentCategory, SubCategory } from "@/lib/api/types";
  * search field or tabs: those would be invented behaviour, and this is plain
  * HTML that works before any script runs.
  */
-export async function CategoryIndex({
-  parents,
-  subCategories,
-}: {
-  parents: ParentCategory[];
-  subCategories: SubCategory[];
-}) {
-  const [locale, t] = await Promise.all([
-    getLocale() as Promise<Locale>,
-    getTranslations("categories"),
-  ]);
-
-  const countFor = (parentId: string) =>
-    subCategories.filter((sub) => sub.parentId === parentId).length;
-
+export async function CategoryIndex() {
+  const t = await getTranslations("categories");
   const rules = ["base", "additional", "sameParent", "fee"] as const;
 
   return (
@@ -56,39 +44,39 @@ export async function CategoryIndex({
             is one of the few places on the site where numbering is honest. */}
         <ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
           {rules.map((rule, i) => (
-            <li key={rule} className="min-h-40 bg-white p-6 text-navy-900">
-              <p
-                aria-hidden
-                className="font-data text-data-md leading-none tabular-nums text-blue-700"
-              >
-                {String(i + 1).padStart(2, "0")}
-              </p>
-              <p className="mt-4 max-w-[38ch] text-body-sm text-navy-600">
+            <li key={rule} className="v2-rule-card bg-[#162546] text-white">
+              <div aria-hidden className="v2-rule-pixels">{rules.map((_, j) => <span key={j} data-on={j <= i} />)}</div>
+              <p aria-hidden className="v2-rule-number">{String(i + 1).padStart(2, "0")}</p>
+              <p className="mt-4 max-w-[38ch] text-body-md text-white">
                 {t(`rules.${rule}`)}
               </p>
             </li>
           ))}
         </ol>
 
-        <div className="mt-14 border-t border-navy-900/15 pt-9 lg:mt-16">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-2">
+        <div className="mt-14 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-2">
             <h3 className="font-display text-coord uppercase text-white">
               {t("index.label")}
             </h3>
-            <p className="max-w-[52ch] text-body-sm text-white/80">
-              {t("index.legend")}
-            </p>
-          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
-          {/* Squares, because the identity is a grid of them and a two-letter
-              code is a square-shaped fact. Seven across at lg, so the row reads
-              as one key rather than a wrapped list. */}
-          <ul className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+export async function CategoryJumpNav({ parents, subCategories }: { parents: ParentCategory[]; subCategories: SubCategory[] }) {
+  const [locale, t] = await Promise.all([getLocale() as Promise<Locale>, getTranslations("categories")]);
+  const countFor = (id: string) => subCategories.filter((sub) => sub.parentId === id).length;
+  return (
+    <nav aria-label={t("index.label")} className="v2-category-jump">
+      <div className="v2-shell">
+          <ul className="v2-category-jump-grid">
             {parents.map((parent) => (
               <li key={parent.id}>
                 <a
                   href={`#${parent.id}`}
-                  className="group flex h-full flex-col justify-between gap-4 bg-white px-4 py-5 text-navy-900 transition-colors hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+                  className="v2-category-jump-link group flex flex-col justify-center gap-3 bg-[#162546] text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-400"
+                  style={{ "--jump-tint": categoryArtwork[parent.id]?.color ?? "#2123bc" } as React.CSSProperties}
                 >
                   {/* The name, at the size the code used to sit at. The cell
                       was built around two letters and is now built around the
@@ -96,15 +84,14 @@ export async function CategoryIndex({
                   <span className="text-h4 text-balance">
                     {parent.name[locale]}
                   </span>
-                  <span className="font-display text-coord uppercase text-navy-600">
+                  <span className="font-display text-coord uppercase text-white/70">
                     {t("group.count", { count: countFor(parent.id) })}
                   </span>
                 </a>
               </li>
             ))}
           </ul>
-        </div>
       </div>
-    </section>
+    </nav>
   );
 }

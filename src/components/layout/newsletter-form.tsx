@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, Check, Loader2 } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -92,7 +92,7 @@ export function NewsletterForm({ className, design = false }: { className?: stri
           type="email"
           inputMode="email"
           autoComplete="email"
-          placeholder={t("emailPlaceholder")}
+          placeholder={design ? t("designEmailPlaceholder") : t("emailPlaceholder")}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           {...form.register("email")}
@@ -111,11 +111,15 @@ export function NewsletterForm({ className, design = false }: { className?: stri
             "flex size-12 shrink-0 items-center justify-center bg-cream-100 text-navy-900",
             "transition-colors hover:bg-cream-50 disabled:opacity-70",
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream-100",
-            design && "ms-2 w-auto gap-3 bg-campaign-teal px-4 font-display text-coord uppercase",
+            design && "v2-newsletter-submit ms-2 w-auto justify-between gap-3 bg-campaign-teal ps-4 pe-2 font-display text-coord uppercase",
           )}
         >
           {design && <span>{t("subscribe")}</span>}
-          {pending ? (
+          {design ? (
+            <span aria-hidden className="v2-newsletter-arrow flex shrink-0 items-center justify-center bg-blue-700 text-white">
+              {pending ? <Loader2 className="size-4 animate-spin" /> : <ChevronRight className="size-4 rtl:-scale-x-100" />}
+            </span>
+          ) : pending ? (
             <Loader2 className="size-4 animate-spin" aria-hidden />
           ) : (
             <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />

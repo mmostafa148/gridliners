@@ -103,7 +103,7 @@ export async function Testimonials({ items }: { items: Testimonial[] }) {
           prevLabel={t("prev")}
           nextLabel={t("next")}
           heading={
-            <div className="max-w-2xl">
+            <div className="v2-wide-track-heading">
               <V2Kicker name="voices" />
               <h2 className="text-h1 uppercase text-white">{t("title")}</h2>
               <p className="mt-4 text-body-md text-cream-200/75">{t("lead")}</p>
@@ -124,7 +124,7 @@ export async function Testimonials({ items }: { items: Testimonial[] }) {
               >
                 <div
                   className={cn(
-                    "flex h-full min-h-[26rem] flex-col p-8 lg:min-h-[28rem] lg:p-10",
+                    "v2-quote-card relative flex h-full min-h-[26rem] flex-col p-8 lg:min-h-[28rem] lg:p-10",
                     way.panel,
                   )}
                 >
@@ -138,7 +138,7 @@ export async function Testimonials({ items }: { items: Testimonial[] }) {
                     {item.topic ? (
                       <p
                         className={cn(
-                          "font-display text-coord uppercase",
+                          "font-sans text-xs font-bold tracking-wider uppercase",
                           way.quiet,
                         )}
                       >
@@ -146,9 +146,10 @@ export async function Testimonials({ items }: { items: Testimonial[] }) {
                       </p>
                     ) : null}
                   </div>
+                  <span aria-hidden className="v2-pixel-quote"><i /><i /><i /><i /></span>
 
                   <blockquote className="mt-8">
-                    <p className="font-display text-[clamp(1.125rem,1.15vw,1.375rem)] leading-[1.28]">
+                    <p className="text-[clamp(1.125rem,1.15vw,1.375rem)] leading-[1.5]">
                       {item.quote[locale]}
                     </p>
                   </blockquote>
@@ -159,24 +160,24 @@ export async function Testimonials({ items }: { items: Testimonial[] }) {
                       which is what makes a row of six read as one set. */}
                   <footer
                     className={cn(
-                      "mt-auto flex items-center gap-4 border-t pt-6",
+                      "mt-auto flex items-center gap-4 pt-6",
                       way.rule,
                     )}
                   >
                     {item.imageUrl ? (
                       // Square, like everything else the identity draws.
-                      <span className="relative size-14 shrink-0 overflow-hidden bg-navy-900">
+                      <span className="relative size-12 shrink-0 overflow-hidden bg-navy-900">
                         <Image
                           src={item.imageUrl}
                           alt=""
                           fill
-                          sizes="56px"
-                          className="object-cover object-top grayscale"
+                          sizes="48px"
+                          className="object-cover object-top"
                         />
                       </span>
                     ) : null}
                     <div>
-                      <p className="text-body-sm">{item.author[locale]}</p>
+                      <p className="text-body-sm font-bold">{item.author[locale]}</p>
                       <p className={cn("text-body-sm", way.quiet)}>
                         {item.role[locale]}
                       </p>

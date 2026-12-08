@@ -8,9 +8,10 @@ import type { ParentCategory } from "@/lib/api/types";
 
 export async function HomeCategories({ parents }: { parents: ParentCategory[] }) {
   const locale = (await getLocale()) as Locale;
-  const [t, tHonorary] = await Promise.all([
+  const [t, tHonorary, tCommon] = await Promise.all([
     getTranslations("v2"),
     getTranslations("categories.honorary"),
+    getTranslations("common"),
   ]);
   const categories = [...parents].sort((a, b) => a.order - b.order).map((parent) => ({
     id: parent.id,
@@ -30,9 +31,9 @@ export async function HomeCategories({ parents }: { parents: ParentCategory[] })
         </div>
         <HomeCategoryTabs categories={categories} linkLabel={t("categoriesLink")} />
         <Link href={{ pathname: "/categories", hash: "honorary" }} className="flex flex-wrap items-center justify-between gap-4 bg-mist p-5 text-navy-900 hover:bg-white lg:min-h-[6.6667vw] lg:px-10">
-          <span className="font-display text-coord uppercase">{tHonorary("title")}</span>
+          <span className="font-display text-[clamp(1rem,1.0417vw,1.25rem)] font-bold uppercase">{tHonorary("title")}</span>
           <span className="hidden max-w-[60ch] text-body-sm lg:block">{tHonorary("body")}</span>
-          <span aria-hidden>↗</span>
+          <span className="font-sans text-coord font-bold uppercase">{tCommon("viewAll")} <span aria-hidden>→</span></span>
         </Link>
       </div>
     </section>

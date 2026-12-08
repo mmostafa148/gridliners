@@ -1,6 +1,6 @@
 "use client";
 
-import { Play, X } from "lucide-react";
+import { X } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Dialog as DialogPrimitive } from "radix-ui";
@@ -11,7 +11,7 @@ import { CardTrack } from "@/components/marketing/card-track";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { NewsItem } from "@/lib/api/types";
-import { editorialSteps } from "@/lib/website-v2-editorial";
+import { interviewPixels } from "@/lib/website-v2-editorial";
 
 const artwork: Record<string, { asset: string; color: string }> = {
   "interview-juror-arabic": { asset: "news-interview-1", color: "#2fd3c5" },
@@ -45,29 +45,28 @@ export function InterviewStrip({ interviews, locale }: { interviews: NewsItem[];
             const tone = art?.color ?? "#2fd3c5";
 
             return (
-              <li key={item.slug} className="w-[85%] shrink-0 snap-start bg-white text-navy-900 sm:w-[calc((100%-1.5rem)/2)] lg:w-[30.7692%]">
+              <li key={item.slug} className="v2-interview-card w-[85%] shrink-0 snap-start bg-[#162546] text-white sm:w-[calc((100%-1.5rem)/2)] lg:w-[30.7692%]" style={{"--interview-tint":tone} as React.CSSProperties}>
                 <div className="relative isolate aspect-[4/3] overflow-hidden bg-navy-950">
                   {portrait && <Image src={portrait} alt="" fill sizes="(min-width: 1024px) 27vw, 85vw" className="-z-10 object-cover" />}
-                  <CompositionPixels layers={editorialSteps(tone)} referenceWidth={512} referenceHeight={384}
+                  <CompositionPixels layers={interviewPixels(tone)} referenceWidth={512} referenceHeight={384}
                     className="pointer-events-none absolute inset-0" />
                   {person.videoUrl && (
                     <button type="button" onClick={() => setOpen(item.slug)}
                       aria-label={`${t("watch")}: ${person.name[locale]}`}
-                      className="absolute bottom-3 start-4 inline-flex min-h-11 items-center gap-2 px-3 text-xs font-bold uppercase text-navy-900 focus-visible:outline-2"
-                      style={{ backgroundColor: tone }}>
-                      <Play aria-hidden className="size-4 rtl:-scale-x-100" /> {t("watch")}
+                      className="v2-interview-watch absolute bottom-0 start-0 inline-flex items-center gap-2 text-xs font-bold uppercase text-navy-900 focus-visible:outline-2">
+                      {t("interviewLabel")}
                     </button>
                   )}
                 </div>
 
-                <div className="flex min-h-56 flex-1 flex-col p-6 lg:min-h-[16.6667vw] lg:p-8">
-                  <span aria-hidden className="font-display text-[3.5rem] leading-none" style={{ color: tone }}>“</span>
-                  <blockquote className="mb-6 max-w-[42ch] text-body-md">{item.excerpt[locale]}</blockquote>
+                <div className="v2-interview-caption flex min-h-56 flex-1 flex-col p-6 lg:min-h-[16.6667vw] lg:p-8">
+                  <span aria-hidden className="v2-interview-quote leading-none" style={{ color: tone }}>“</span>
+                  <blockquote className="mb-6 max-w-[42ch] text-[clamp(1rem,1.1458vw,1.375rem)] font-medium leading-[1.4]">{item.excerpt[locale]}</blockquote>
                   <p className="mt-auto text-h4 uppercase">{person.name[locale]}</p>
-                  <p className="mt-1 text-body-sm text-navy-600">{person.role[locale]}</p>
+                  <p className="mt-1 text-body-sm text-white/75">{person.role[locale]}</p>
                   <Link href={`/news/${item.slug}`}
-                    className="mt-4 w-fit font-display text-coord uppercase text-blue-700 hover:underline focus-visible:outline-2">
-                    {t("readMore")} →
+                    className="mt-4 w-fit self-end font-sans text-coord font-bold uppercase hover:underline focus-visible:outline-2" style={{ color: tone }}>
+                    {t("readShort")} <span aria-hidden>↗</span>
                   </Link>
                 </div>
               </li>
